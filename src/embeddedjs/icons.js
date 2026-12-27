@@ -1,0 +1,56 @@
+// Status icons as rows of bits, drawn as rectangles at any whole-number scale.
+
+const ICONS = {
+	bolt: [9, 0x01C, 0x038, 0x070, 0x0FE, 0x1FC, 0x038, 0x070, 0x060, 0x0C0],
+	battery: [12, 0xFFE, 0x802, 0x803, 0x803, 0x803, 0x802, 0xFFE],
+	batteryLow: [12, 0xFFE, 0x802, 0xB03, 0xB03, 0xB03, 0x802, 0xFFE],
+	batteryFull: [12, 0xFFE, 0xFFE, 0xFFF, 0xFFF, 0xFFF, 0xFFE, 0xFFE],
+	bluetooth: [7, 0x08, 0x0C, 0x4A, 0x29, 0x1A, 0x0C, 0x1A, 0x29, 0x4A, 0x0C, 0x08],
+	star: [13, 0x0040, 0x00E0, 0x00E0, 0x01F0, 0x1FFF, 0x0FFE, 0x07FC, 0x03F8, 0x03F8, 0x07FC, 0x07BC, 0x0E0E]
+};
+
+// Centered on cx, cy.
+export function drawIcon(render, name, color, cx, cy, scale) {
+	const rows = ICONS[name];
+	const width = rows[0];
+	const left = cx - ((width * scale) >> 1);
+	let y = cy - (((rows.length - 1) * scale) >> 1);
+	for (let i = 1; i < rows.length; i++, y += scale) {
+		let start = -1;
+		for (let x = 0; x <= width; x++) {
+			const set = x < width && (rows[i] & (1 << (width - 1 - x)));
+			if (set && start < 0)
+				start = x;
+			else if (!set && start >= 0) {
+				render.fillRectangle(color, left + start * scale, y, (x - start) * scale, scale);
+				start = -1;
+			}
+		}
+	}
+}
+
+export function drawOutlinedIcon(render, name, color, outline, cx, cy, scale) {
+	for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]])
+		drawIcon(render, name, outline, cx + dx, cy + dy, scale);
+	drawIcon(render, name, color, cx, cy, scale);
+}
+
+// The weather icons come from tools/make-weather-icons.py.
+const WEATHER_ORDER = "spcrRnNm?LM";
+const WEATHER_COLORS = ["background", "outline", "weather", "cloud", "gray", "storm", "water", "moon"];
+const NIGHT = { s: "L", p: "M" };
+const HEADER = WEATHER_ORDER.length * 2 * 6;
+let weather;
+
+// Centered on cx, cy.
+export function drawWeather(render, colors, code, night, large, cx, cy) {
+	weather ??= new Uint8Array(new Resource("weather.bin"));
+	const icon = Math.max(0, WEATHER_ORDER.indexOf(night ? NIGHT[code] ?? code : code));
+	const entry = (large ? icon : icon + WEATHER_ORDER.length) * 6;
+	const x = cx - (weather[entry + 4] >> 1), y = cy - (weather[entry + 5] >> 1);
+	let i = HEADER + (weather[entry] | (weather[entry + 1] << 8)) * 4;
+	for (let count = weather[entry + 2] | (weather[entry + 3] << 8); count > 0; count--, i += 4) {
+		const w = weather[i + 2], h = weather[i + 3];
+		render.fillRectangle(colors[WEATHER_COLORS[(w >> 6) | (h >> 6) << 2]], x + weather[i], y + weather[i + 1], w & 63, h & 63);
+	}
+}

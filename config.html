@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upstream</title>
+<style>
+:root { color-scheme: light dark; --line: rgba(128,128,128,.35); --soft: rgba(128,128,128,.14); --accent: #0055AA; }
+* { box-sizing: border-box; }
+body { font: 16px/1.4 system-ui, sans-serif; margin: 0 auto; padding: 0 16px 48px; max-width: 520px; }
+header { position: sticky; top: 0; z-index: 1; background: Canvas; padding: 12px 0 10px; }
+h1 { font-size: 24px; margin: 0; }
+#state { margin: 2px 0 0; font-size: 14px; }
+#state.failed { color: #AA0000; font-weight: 600; }
+@media (prefers-color-scheme: dark) { #state.failed { color: #FFAAAA; } }
+details.section { border: 1px solid var(--line); border-radius: 12px; margin-top: 10px; }
+summary { display: flex; align-items: center; gap: 10px; min-height: 52px; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; width: 8px; height: 8px; margin: 0 3px; flex: none; border: solid; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-2px, -2px); opacity: .6; }
+details[open] > summary::after { transform: rotate(225deg) translate(-2px, -2px); }
+.section > summary { padding: 0 14px; }
+.section > summary b { flex: 1; font-size: 17px; }
+.section > summary span { opacity: .7; font-size: 15px; }
+.section[open] > summary span { display: none; }
+.body { padding: 0 14px 6px; }
+.body > :last-child { border-bottom: 0; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--line); }
+.row label { flex: 1; }
+.row small { display: block; opacity: .7; }
+select, input[type=number] { font: inherit; color: inherit; background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 8px; min-height: 44px; max-width: 66%; }
+input[type=number] { width: 110px; }
+input[type=checkbox] { appearance: none; flex: none; width: 50px; height: 30px; margin: 0; border-radius: 15px; background: rgba(128,128,128,.5); position: relative; cursor: pointer; }
+input[type=checkbox]::after { content: ""; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 12px; background: #fff; transition: left .15s; }
+input[type=checkbox]:checked { background: var(--accent); }
+input[type=checkbox]:checked::after { left: 23px; }
+.faces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 2px 0 8px; }
+.faces button, .areas button { font: inherit; color: inherit; background: none; border: 2px solid var(--line); border-radius: 10px; min-height: 48px; }
+button[aria-pressed=true] { border-color: var(--accent); background: var(--soft); }
+.adjust { border-top: 1px solid var(--line); }
+.adjust > summary { justify-content: space-between; }
+#preview { width: 104px; margin: 0 auto 12px; border: 1px solid var(--line); }
+.areas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.areas button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 10px; text-align: left; }
+.areas i { width: 18px; height: 18px; border-radius: 5px; border: 1px solid #888; flex: none; }
+#palette { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-top: 12px; }
+#palette button { aspect-ratio: 1; border: 1px solid #888; border-radius: 6px; padding: 0; }
+#palette button[aria-pressed=true] { outline: 3px solid var(--accent); outline-offset: 1px; }
+.reset { font: inherit; color: inherit; background: none; border: 0; text-decoration: underline; min-height: 48px; padding: 0 4px; }
+#reset { display: block; margin: 18px auto 0; opacity: .75; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header><h1>Upstream</h1><p id="state" role="status"></p></header>
+<main id="main"></main>
+<script>
+"use strict";
+// Keep in step with SETTINGS in src/embeddedjs/config.js
+const DEFAULTS = {
+  typeface: "block", hours: 12, leadTime: 60, hideAfter: 10, allDay: false, showPlace: false, alwaysNext: false,
+  lowBattery: 20, stepGoal: 8000,
+  colors: { background: 0xFFFFFF, hours: 0xFF0000, minutes: 0x00AA00, day: 0xAAAAAA, night: 0x555555, event: 0x0055AA, weather: 0xFFAA00, steps: 0xFFAA00 }
+};
+const TEXT = {
+  de: {
+    wait: "Verbinde mit der Uhr …", ready: "Änderungen erscheinen sofort auf der Uhr.", failed: "Nicht gespeichert. Ist das Watchface auf der Uhr aktiv?",
+    look: "Aussehen", adjust: "Farben anpassen", resetColors: "Farben zurücksetzen", block: "Block", classic: "Klassisch", round: "Rund",
+    timeline: "Zeitleiste", hours: "Stunden ab jetzt", h: "Std.",
+    events: "Termine", leadTime: "Einblenden", before: "vorher", wholeDay: "ganzer Tag",
+    hideAfter: "Ausblenden", atStart: "bei Beginn", after: "nach Beginn", atEnd: "am Ende",
+    allDay: "Ganztägige", showPlace: "Ort", alwaysNext: "Nächsten immer anzeigen", always: "Immer", alwaysNextHint: "Auch den von morgen",
+    warnings: "Warnungen", lowBattery: "Akku schwach ab", off: "Aus", stepGoal: "Tagesziel",
+    background: "Hintergrund", hoursColor: "Stunden", minutes: "Minuten", day: "Tag", night: "Nacht", event: "Termin", weather: "Wetter", steps: "Schritte",
+    reset: "Alles zurücksetzen"
+  },
+  en: {
+    wait: "Connecting to the watch …", ready: "Changes show on the watch right away.", failed: "Not saved. Is the watchface active on the watch?",
+    look: "Appearance", adjust: "Adjust colors", resetColors: "Reset colors", block: "Block", classic: "Classic", round: "Round",
+    timeline: "Timeline", hours: "Hours from now", h: "h",
+    events: "Events", leadTime: "Show", before: "before", wholeDay: "all day",
+    hideAfter: "Hide", atStart: "at start", after: "after start", atEnd: "at end",
+    allDay: "All-day events", showPlace: "Place", alwaysNext: "Always show next", always: "Always", alwaysNextHint: "Even tomorrow's",
+    warnings: "Warnings", lowBattery: "Low battery at", off: "Off", stepGoal: "Daily goal",
+    background: "Background", hoursColor: "Hours", minutes: "Minutes", day: "Day", night: "Night", event: "Event", weather: "Weather", steps: "Steps",
+    reset: "Reset everything"
+  }
+};
+const language = navigator.language.startsWith("de") ? "de" : "en";
+const t = TEXT[language];
+document.documentElement.lang = language;
+
+let settings = structuredClone(DEFAULTS);
+let area = "hours";
+let connected = false;
+const open = new Set(["look"]);		// unfolded sections
+const main = document.getElementById("main"), state = document.getElementById("state");
+
+function el(tag, attributes = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes))
+    name.startsWith("on") ? node.addEventListener(name.slice(2), value) : node.setAttribute(name, value);
+  node.append(...children);
+  return node;
+}
+const css = color => "#" + color.toString(16).padStart(6, "0").toUpperCase();
+const minutes = n => n < 60 ? `${n} min` : `${n / 60} ${t.h}`;
+
+function set(name, value) {
+  settings[name] = value;
+  save();
+  draw();
+}
+
+function select(name, options, hint) {
+  const input = el("select", { id: name, onchange: () => set(name, options[input.selectedIndex][0]) },
+    ...options.map(([, label]) => el("option", {}, label)));
+  input.selectedIndex = Math.max(0, options.findIndex(([value]) => value === settings[name]));
+  return row(name, input, hint);
+}
+function toggle(name, hint) {
+  const input = el("input", { id: name, type: "checkbox", onchange: () => set(name, input.checked) });
+  input.checked = settings[name];
+  return row(name, input, hint);
+}
+function row(name, input, hint) {
+  return el("div", { class: "row" }, el("label", { for: name }, t[name], ...(hint ? [el("small", {}, hint)] : [])), input);
+}
+function goal() {
+  const input = el("input", { id: "stepGoal", type: "number", inputmode: "numeric", min: 500, max: 100000, step: 500, onchange: () => {
+    const value = Math.min(100000, Math.max(500, Math.round(Number(input.value)) || DEFAULTS.stepGoal));
+    input.value = value;
+    set("stepGoal", value);
+  } });
+  input.value = settings.stepGoal;
+  return row("stepGoal", input);
+}
+
+function fold(name, className, title, ...children) {
+  const node = el("details", { class: className, ontoggle: () => node.open ? open.add(name) : open.delete(name) },
+    el("summary", { id: `fold-${name}` }, ...title), ...children);
+  node.open = open.has(name);
+  return node;
+}
+// `current` is the most important value, shown while the section is folded
+function section(name, current, ...children) {
+  return fold(name, "section", [el("b", {}, t[name]), el("span", {}, current)], el("div", { class: "body" }, ...children));
+}
+
+function draw() {
+  const c = settings.colors;
+  const face = name => el("button", { id: `face-${name}`, type: "button", "aria-pressed": settings.typeface === name, onclick: () => set("typeface", name) }, t[name]);
+  const areaButton = name => {
+    const swatch = el("i");
+    swatch.style.background = css(c[name]);
+    return el("button", { id: `area-${name}`, type: "button", "aria-pressed": area === name, onclick: () => { area = name; draw(); } }, swatch, t[name === "hours" ? "hoursColor" : name]);
+  };
+  const palette = el("div", { id: "palette" });
+  const levels = [0x00, 0x55, 0xAA, 0xFF];
+  for (const r of levels) for (const g of levels) for (const b of levels) {
+    const color = r << 16 | g << 8 | b;
+    const button = el("button", { id: `color-${color}`, type: "button", "aria-label": css(color), "aria-pressed": c[area] === color, onclick: () => set("colors", { ...settings.colors, [area]: color }) });
+    button.style.background = css(color);
+    palette.append(button);
+  }
+  const focused = document.activeElement?.id;
+  const preview = el("div", { id: "preview" });
+  preview.innerHTML = `<svg viewBox="0 0 200 228" style="display:block" font-family="system-ui,sans-serif" font-weight="800" text-anchor="middle">
+    <rect width="200" height="228" fill="${css(c.background)}"/><rect width="20" height="228" fill="${css(c.night)}"/><rect y="28" width="20" height="111" fill="${css(c.day)}"/>
+    <rect y="94" width="22" height="14" fill="${css(c.event)}"/><rect y="55" width="28" height="4" fill="${css(c.hours)}"/><circle cx="28" cy="57" r="6" fill="${css(c.hours)}"/>
+    <circle cx="30" cy="22" r="17" fill="${css(c.weather)}"/><text x="152" y="46" font-size="50" fill="${css(c.hours)}">27</text>
+    <text x="118" y="132" font-size="106" fill="${css(c.hours)}">10</text><text x="118" y="221" font-size="106" fill="${css(c.minutes)}">24</text>
+    <rect x="190" width="10" height="228" fill="#AAAAAA"/><rect x="190" y="91" width="10" height="137" fill="${css(c.steps)}"/></svg>`;
+
+  const lead = [...[15, 30, 60, 120, 240].map(n => [n, `${minutes(n)} ${t.before}`]), [1440, t.wholeDay]];
+  const goalText = settings.stepGoal.toLocaleString(language);
+  main.replaceChildren(
+    section("look", t[settings.typeface],
+      el("div", { class: "faces" }, face("block"), face("classic"), face("round")),
+      fold("adjust", "adjust", [t.adjust],
+        preview, el("div", { class: "areas" }, ...Object.keys(DEFAULTS.colors).map(areaButton)),
+        palette,
+        el("button", { class: "reset", type: "button", onclick: () => set("colors", { ...DEFAULTS.colors }) }, t.resetColors))),
+    section("timeline", `${settings.hours} ${t.h}`, select("hours", [6, 8, 12, 18, 24].map(n => [n, `${n} ${t.h}`]))),
+    section("events", settings.alwaysNext ? t.always : lead.find(([value]) => value === settings.leadTime)?.[1] ?? "",
+      toggle("alwaysNext", t.alwaysNextHint),
+      ...(settings.alwaysNext ? [] : [select("leadTime", lead)]),
+      select("hideAfter", [[0, t.atStart], ...[5, 10, 15, 30].map(n => [n, `${minutes(n)} ${t.after}`]), ["end", t.atEnd]]),
+      toggle("allDay"), toggle("showPlace")),
+    section("steps", goalText, goal()),
+    section("warnings", settings.lowBattery ? `${settings.lowBattery} %` : t.off,
+      select("lowBattery", [[0, t.off], ...[5, 10, 15, 20, 25, 30, 35, 40, 45, 50].map(n => [n, `${n} %`])])),
+    el("button", { id: "reset", class: "reset", type: "button", onclick: () => { settings = structuredClone(DEFAULTS); save(); draw(); } }, t.reset)
+  );
+  if (focused) document.getElementById(focused)?.focus({ preventScroll: true });
+}
+
+async function save() {
+  try {
+    if (!connected) throw new Error("not connected");
+    await Pebble.sendMessage("pkjs", { type: "save", settings });
+    state.textContent = t.ready;
+    state.className = "";
+  } catch {
+    state.textContent = t.failed;
+    state.className = "failed";
+  }
+}
+
+state.textContent = t.wait;
+draw();
+Pebble.addEventListener("ready", async event => {
+  if (event.target !== "pkjs") return;
+  const reply = await Pebble.sendMessage("pkjs", { type: "load" });
+  connected = true;
+  settings = { ...structuredClone(DEFAULTS), ...reply.settings, colors: { ...DEFAULTS.colors, ...reply.settings.colors } };
+  state.textContent = t.ready;
+  draw();
+});
+</script>
+</body>
+</html>

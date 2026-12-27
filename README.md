@@ -1,0 +1,26 @@
+# Upstream
+
+![A container ship going upstream](store/banner.png)
+
+A watchface for the Pebble Time 2, written with Alloy. The timeline on the left shows what is coming towards you: daylight, events and changes in the weather. It also shows the time, the date, the current weather, your steps, and an event panel shortly before an event begins. Texts are in German and English.
+
+![Time and forecast](screenshots/emery_1.png) ![Event panel](screenshots/emery_2.png) ![Round typeface](screenshots/emery_4.png)
+
+## Build
+
+    pebble build
+    pebble install --emulator emery
+
+- `src/embeddedjs/config.js`: every size, color and default
+- `config.html`: the settings page
+- `tools/make-typefaces.py`, `tools/make-weather-icons.py`: write the files in `src/embeddedjs/assets`
+- `tools/release.sh <list of private terms>`: release build and check for private data
+- `store`: texts for the Pebble appstore
+
+## Fonts
+
+The typefaces "Classic" and "Round" are pixel renderings of [Inter](https://github.com/rsms/inter) and [Nunito](https://github.com/googlefonts/nunito), both under the SIL Open Font License 1.1 (see `licenses`). The typeface "Block" and all icons were made for this project.
+
+## License
+
+Copyright (C) 2026 noticca. Upstream is free software under the [GNU General Public License, version 3](LICENSE) and comes without any warranty. The two typefaces named above stay under their own license.

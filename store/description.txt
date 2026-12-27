@@ -1,0 +1,24 @@
+Upstream is a very legible watchface for the Pebble Time 2. The time comes first, in large digits. A timeline on the left shows what is coming towards you.
+
+TIMELINE
+- Day and night, with sunrise and sunset
+- Your calendar events as blocks
+- Upcoming changes in the weather as small icons
+- The marker shows where you are now, everything below it is still ahead
+
+AT A GLANCE
+- Weekday, date, temperature and current weather
+- A step bar that turns green close to your daily goal and earns a star when you reach it
+- A panel with time and title shortly before an event begins
+- Warnings for a low battery and a lost Bluetooth connection
+
+SETTINGS
+- Three typefaces: Block, Classic and Round
+- Every main color can be changed
+- 6 to 24 hours on the timeline
+- When event panels appear and disappear, all-day events, places
+- Daily step goal and battery warning
+
+Weather, calendar and steps are optional: the face works without these permissions. Texts are in English and German.
+
+Typefaces Classic and Round are based on Inter and Nunito (SIL Open Font License 1.1).

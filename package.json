@@ -1,0 +1,53 @@
+{
+  "name": "upstream",
+  "author": "noticca",
+  "license": "GPL-3.0-only",
+  "version": "1.0.0",
+  "keywords": [
+    "pebble-app"
+  ],
+  "private": true,
+  "dependencies": {},
+  "pebble": {
+    "displayName": "Upstream",
+    "uuid": "23fb80fa-9e0b-441a-8279-6a744fa9126a",
+    "projectType": "moddable",
+    "sdkVersion": "3",
+    "enableMultiJS": true,
+    "targetPlatforms": [
+      "emery"
+    ],
+    "watchapp": {
+      "watchface": true
+    },
+    "messageKeys": [
+      "WEATHER",
+      "EVENTS",
+      "SETTINGS"
+    ],
+    "resources": {
+      "media": []
+    },
+    "usesPermissions": [
+      {
+        "name": "Location",
+        "reason": "To show the weather where you are",
+        "required": false
+      },
+      {
+        "name": "Calendar",
+        "reason": "To show your next appointments",
+        "required": false
+      },
+      {
+        "name": "Health",
+        "reason": "To show your steps",
+        "required": false
+      }
+    ],
+    "configPage": "config.html",
+    "capabilities": [
+      "configurable"
+    ]
+  }
+}
