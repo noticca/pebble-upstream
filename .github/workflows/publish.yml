@@ -1,0 +1,60 @@
+# Publishes the version in package.json to the Pebble appstore, where it is live at once.
+# Starts only by hand: Actions > Publish > Run workflow.
+# The appstore trusts this file name on the main branch (Developer Dashboard), so there are no stored credentials.
+name: Publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_notes:
+        description: Release notes, shown in the appstore
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  version:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Stop if this version is already in the appstore
+        run: python3 tools/check-version.py
+
+  build:
+    needs: version
+    permissions:
+      contents: read
+    uses: ./.github/workflows/build.yml
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      id-token: write # proves to the appstore which workflow is calling
+    steps:
+      # Only the finished package. package.json and wscript are there because the tool wants to see a project,
+      # nothing from the repository is run in this job.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: Install the pebble tool
+        run: uv tool install --python 3.13 --exclude-newer 2026-12-27 pebble-tool==5.5.1
+      - name: Upload to the appstore
+        env:
+          RELEASE_NOTES: ${{ inputs.release_notes }}
+        run: pebble publish --non-interactive --pbw build/*.pbw --release-notes "$RELEASE_NOTES"

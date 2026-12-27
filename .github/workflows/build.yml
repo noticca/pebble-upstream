@@ -1,0 +1,39 @@
+# Builds the .pbw and checks it. Publishes nothing and has no access to the appstore.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the check for private data reads the whole history
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: Install the Pebble SDK
+        run: |
+          uv tool install --python 3.13 --exclude-newer 2026-12-27 pebble-tool==5.5.1
+          pebble sdk install 4.44
+      - name: Build and check for private data
+        run: tools/release.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: |
+            build/*.pbw
+            package.json
+            wscript
+          if-no-files-found: error
+          retention-days: 14

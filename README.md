@@ -14,8 +14,12 @@ A watchface for the Pebble Time 2, written with Alloy. The timeline on the left 
 - `src/embeddedjs/config.js`: every size, color and default
 - `config.html`: the settings page
 - `tools/make-typefaces.py`, `tools/make-weather-icons.py`: write the files in `src/embeddedjs/assets`
-- `tools/release.sh <list of private terms>`: release build and check for private data
+- `tools/release.sh [list of private terms]`: release build and check for private data
 - `store`: texts for the Pebble appstore
+
+## Release
+
+Raise `version` in `package.json` and push to `main`. The Build workflow builds the `.pbw` and checks it. To publish, start the Publish workflow by hand under Actions. The new version is live in the [Pebble appstore](https://apps.repebble.com/4214dbed079146b9aedd141b) at once. The workflow stops if the version is already published.
 
 ## Fonts
 
