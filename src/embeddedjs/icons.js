@@ -51,18 +51,27 @@ export function drawAlarm(render, colors, cx, cy) {
 	render.fillRectangle(colors.outline, cx - 1, cy, 6, 2);
 }
 
-// The weather icons come from tools/make-weather-icons.py.
+// The weather icons and the mushroom come from tools/make-weather-icons.py.
 const WEATHER_ORDER = "spcrRnNm?LM";
-const WEATHER_COLORS = ["background", "outline", "weather", "cloud", "gray", "storm", "water", "moon"];
+const WEATHER_COLORS = ["background", "outline", "weather", "cloud", "gray", "storm", "water", "moon", "warning", "stem"];
 const NIGHT = { s: "L", p: "M" };
-const HEADER = WEATHER_ORDER.length * 2 * 6;
+const MUSHROOM = WEATHER_ORDER.length * 2;		// comes after the small icons
+const HEADER = (MUSHROOM + 1) * 6;
 let weather;
 
 // Centered on cx, cy.
 export function drawWeather(render, colors, code, night, large, cx, cy) {
-	weather ??= new Uint8Array(new Resource("weather.bin"));
 	const icon = Math.max(0, WEATHER_ORDER.indexOf(night ? NIGHT[code] ?? code : code));
-	const entry = (large ? icon : icon + WEATHER_ORDER.length) * 6;
+	drawFromFile(render, colors, large ? icon : icon + WEATHER_ORDER.length, cx, cy);
+}
+
+export function drawMushroom(render, colors, cx, cy) {
+	drawFromFile(render, colors, MUSHROOM, cx, cy);
+}
+
+function drawFromFile(render, colors, icon, cx, cy) {
+	weather ??= new Uint8Array(new Resource("weather.bin"));
+	const entry = icon * 6;
 	const x = cx - (weather[entry + 4] >> 1), y = cy - (weather[entry + 5] >> 1);
 	let i = HEADER + (weather[entry] | (weather[entry + 1] << 8)) * 4;
 	for (let count = weather[entry + 2] | (weather[entry + 3] << 8); count > 0; count--, i += 4) {

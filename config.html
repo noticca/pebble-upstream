@@ -59,7 +59,7 @@ button[aria-pressed=true] { border-color: var(--accent); background: var(--soft)
 const DEFAULTS = {
   typeface: "block", hours: 12, leadTime: 60, hideAfter: 10, allDay: false, showPlace: false, alwaysNext: false,
   alarm: "icon",
-  lowBattery: 20, stepGoal: 8000,
+  lowBattery: 20, stepGoal: 8000, mushroom: true,
   colors: { background: 0xFFFFFF, hours: 0xFF0000, minutes: 0x00AA00, day: 0xAAAAAA, night: 0x555555, event: 0x0055AA, weather: 0xFFAA00, steps: 0xFFAA00 }
 };
 const TEXT = {
@@ -71,7 +71,7 @@ const TEXT = {
     events: "Termine", leadTime: "Einblenden", before: "vorher", wholeDay: "ganzer Tag",
     hideAfter: "Ausblenden", atStart: "bei Beginn", after: "nach Beginn", atEnd: "am Ende",
     allDay: "Ganztägige", showPlace: "Ort", alwaysNext: "Nächsten immer anzeigen", always: "Immer", alwaysNextHint: "Auch den von morgen",
-    warnings: "Warnungen", lowBattery: "Akku schwach ab", off: "Aus", stepGoal: "Tagesziel",
+    warnings: "Warnungen", lowBattery: "Akku schwach ab", off: "Aus", stepGoal: "Tagesziel", mushroom: "Pilz", mushroomHint: "Ab dem halben Tagesziel",
     background: "Hintergrund", hoursColor: "Stunden", minutes: "Minuten", day: "Tag", night: "Nacht", event: "Termin", weather: "Wetter", steps: "Schritte",
     reset: "Alles zurücksetzen"
   },
@@ -83,7 +83,7 @@ const TEXT = {
     events: "Events", leadTime: "Show", before: "before", wholeDay: "all day",
     hideAfter: "Hide", atStart: "at start", after: "after start", atEnd: "at end",
     allDay: "All-day events", showPlace: "Place", alwaysNext: "Always show next", always: "Always", alwaysNextHint: "Even tomorrow's",
-    warnings: "Warnings", lowBattery: "Low battery at", off: "Off", stepGoal: "Daily goal",
+    warnings: "Warnings", lowBattery: "Low battery at", off: "Off", stepGoal: "Daily goal", mushroom: "Mushroom", mushroomHint: "From half the daily goal",
     background: "Background", hoursColor: "Hours", minutes: "Minutes", day: "Day", night: "Night", event: "Event", weather: "Weather", steps: "Steps",
     reset: "Reset everything"
   }
@@ -191,7 +191,7 @@ function draw() {
       ...(settings.alwaysNext ? [] : [select("leadTime", lead)]),
       select("hideAfter", [[0, t.atStart], ...[5, 10, 15, 30].map(n => [n, `${minutes(n)} ${t.after}`]), ["end", t.atEnd]]),
       toggle("allDay"), toggle("showPlace")),
-    section("steps", goalText, goal()),
+    section("steps", goalText, goal(), toggle("mushroom", t.mushroomHint)),
     section("warnings", settings.lowBattery ? `${settings.lowBattery} %` : t.off,
       select("lowBattery", [[0, t.off], ...[5, 10, 15, 20, 25, 30, 35, 40, 45, 50].map(n => [n, `${n} %`])])),
     el("button", { id: "reset", class: "reset", type: "button", onclick: () => { settings = structuredClone(DEFAULTS); save(); draw(); } }, t.reset)

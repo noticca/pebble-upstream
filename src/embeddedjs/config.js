@@ -10,6 +10,7 @@ export const COLORS = {
 	gray: 0xAAAAAA,
 	storm: 0x555555,
 	moon: 0xFFFF55,
+	stem: 0xFFFFAA,		// of the mushroom
 	warning: 0xFF0000,
 	charging: 0xFFFF00,
 	charged: 0x00AA00
@@ -48,7 +49,8 @@ export const DATE = {
 	dayGap: 3
 };
 
-export const STEPS = { width: TIMELINE.width >> 1, near: 0.8 };
+// From half the goal on, a mushroom stands on the filled part until the star replaces it.
+export const STEPS = { width: TIMELINE.width >> 1, half: 0.5, near: 0.8, mushroomHeight: 13 };
 
 export const WEATHER = {
 	x: 28, y: 23, height: 46,
@@ -77,6 +79,7 @@ export const SETTINGS = {
 	alarm: "icon",				// next alarm of the watch: "off", "icon", "time" (icon and time)
 	lowBattery: 20,
 	stepGoal: 8000,
+	mushroom: true,				// from half the goal on
 	colors: {
 		background: 0xFFFFFF,
 		hours: 0xFF0000,

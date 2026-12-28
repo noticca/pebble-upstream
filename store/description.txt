@@ -10,6 +10,7 @@ TIMELINE
 AT A GLANCE
 - Weekday, date, temperature and current weather
 - A step bar that turns green close to your daily goal and earns a star when you reach it
+- A small mushroom that climbs the step bar from half your daily goal on, until the star takes over
 - A panel with time and title shortly before an event begins
 - Warnings for a low battery and a lost Bluetooth connection
 

@@ -4,7 +4,7 @@ import Health from "pebble/health";
 import { COLORS, TIMELINE, CLOCK, DATE, STEPS, WEEKDAYS, SUN, WEATHER, PANEL, STATUS, SETTINGS, ALARM } from "config";
 import { drawTimeline, alarmMark, weatherMarks, drawNow } from "timeline";
 import { setTypeface, digitWidth, drawDigit, drawNumber, drawTurnedWord } from "typeface";
-import { drawIcon, drawOutlinedIcon, drawAlarm, drawWeather } from "icons";
+import { drawIcon, drawOutlinedIcon, drawAlarm, drawMushroom, drawWeather } from "icons";
 import { visibleEvents, panelEvent } from "events";
 import { phone, connectPhone } from "phone";
 
@@ -185,6 +185,10 @@ function drawSteps() {
 	if (progress >= 1) {
 		fill(Math.min(progress - 1, 1), colors.stepsOver);
 		drawOutlinedIcon(render, "star", colors.stepsOver, colors.outline, render.width - 7, 9, 1);
+	}
+	else if (settings.mushroom && progress >= STEPS.half) {
+		const top = Math.max(0, height - Math.round(progress * height) - STEPS.mushroomHeight);
+		drawMushroom(render, colors, render.width - 8, top + (STEPS.mushroomHeight >> 1));
 	}
 
 	function fill(part, color) {

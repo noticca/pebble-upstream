@@ -1,1 +1,3 @@
-New: the next alarm set on the watch appears beside the timeline, as an icon or as an icon with the time. You can turn it off in the settings.
+New: the next alarm set on the watch appears beside the timeline, as an icon or as an icon with the time.
+New: a small mushroom climbs the step bar from half your daily goal on, until the star takes over.
+You can turn both off in the settings.

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Draws Upstream's own weather icons in two sizes and writes them as colored rectangles (needs Pillow).
+"""Draws Upstream's own weather icons in two sizes and the mushroom, and writes them as colored rectangles (needs Pillow).
 
 usage: tools/make-weather-icons.py [preview.png]
 
 File format, little endian: per icon u16 offset (in rectangles), u16 count, u8 width, u8 height;
 then all rectangles, 4 bytes each: x, y, w | (color & 3) << 6, h | (color >> 2) << 6. They are painted over
 each other in order, which takes far fewer rectangles than cutting them out.
-Order: ORDER in the large size, then in the small size.
+Order: ORDER in the large size, then in the small size, then the mushroom.
 
 The whole Alloy app must stay below 64 kB, beyond that the watch hangs at launch.
 """
@@ -18,9 +18,26 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ORDER = "spcrRnNm?LM"        # condition letters as in src/pkjs/index.js, L = clear night, M = cloudy night
-HALO, OUTLINE, WEATHER, CLOUD, GRAY, STORM, WATER, MOON = range(8)
+HALO, OUTLINE, WEATHER, CLOUD, GRAY, STORM, WATER, MOON, WARNING, STEM = range(10)
 MARGIN = 4                   # outline and halo, 2 pixels each
 OVER = 8
+
+# K outline, R cap, W dots, S stem
+MUSHROOM = """
+....KKKKKKK....
+..KKRRRRRRRKK..
+.KRWWWRRRRRRRK.
+.KRWWWRRRRWWRK.
+KRRWWWRRRWWWWRK
+KRRRRRRRRWWWWRK
+KWWRRRWWRRWWRRK
+KWWRRRWWRRRRRRK
+.KKKKKKKKKKKKK.
+....KSSSSSK....
+....KSSSSSK....
+...KSSSSSSSK...
+...KKKKKKKKK...
+""".split()
 
 
 class Icon:
@@ -179,12 +196,22 @@ def rectangles(mask):
     return result
 
 
+def mushroom():
+    """Rectangles in layers: everything, then the cap, its dots and the stem."""
+    result = []
+    for letters, color in (("KRWS", OUTLINE), ("RW", WARNING), ("W", CLOUD), ("S", STEM)):
+        mask = Image.new("L", (len(MUSHROOM[0]), len(MUSHROOM)), 0)
+        mask.putdata([255 if letter in letters else 0 for row in MUSHROOM for letter in row])
+        result += [(*rect, color) for rect in rectangles(mask)]
+    return result
+
+
 def main():
     icons = [make(code, large) for large in (True, False) for code in ORDER]
     index, data, count = b"", b"", 0
-    for icon in icons:
-        rects = icon.rectangles()
-        index += struct.pack("<HHBB", count, len(rects), *icon.size)
+    drawings = [(icon.rectangles(), icon.size) for icon in icons] + [(mushroom(), (len(MUSHROOM[0]), len(MUSHROOM)))]
+    for rects, size in drawings:
+        index += struct.pack("<HHBB", count, len(rects), *size)
         data += b"".join(struct.pack("4B", x, y, w | (c & 3) << 6, h | (c >> 2) << 6) for x, y, w, h, c in rects)
         count += len(rects)
     path = Path(__file__).resolve().parent.parent / "src/embeddedjs/assets/weather.bin"
