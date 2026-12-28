@@ -25,6 +25,12 @@ Raise `version` in `package.json` and push to `main`. The Build workflow builds 
 
 The typefaces "Classic" and "Round" are pixel renderings of [Inter](https://github.com/rsms/inter) and [Nunito](https://github.com/googlefonts/nunito), both under the SIL Open Font License 1.1 (see `licenses`). The typeface "Block" and all icons were made for this project.
 
+## Support
+
+If you like Upstream, you can buy me a coffee.
+
+[![Buy me a coffee](.github/coffee.svg)](https://buymeacoffee.com/noticca)
+
 ## License
 
 Copyright (C) 2026 noticca. Upstream is free software under the [GNU General Public License, version 3](LICENSE) and comes without any warranty. The two typefaces named above stay under their own license.
