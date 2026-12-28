@@ -58,6 +58,7 @@ button[aria-pressed=true] { border-color: var(--accent); background: var(--soft)
 // Keep in step with SETTINGS in src/embeddedjs/config.js
 const DEFAULTS = {
   typeface: "block", hours: 12, leadTime: 60, hideAfter: 10, allDay: false, showPlace: false, alwaysNext: false,
+  alarm: "icon",
   lowBattery: 20, stepGoal: 8000,
   colors: { background: 0xFFFFFF, hours: 0xFF0000, minutes: 0x00AA00, day: 0xAAAAAA, night: 0x555555, event: 0x0055AA, weather: 0xFFAA00, steps: 0xFFAA00 }
 };
@@ -66,6 +67,7 @@ const TEXT = {
     wait: "Verbinde mit der Uhr …", ready: "Änderungen erscheinen sofort auf der Uhr.", failed: "Nicht gespeichert. Ist das Watchface auf der Uhr aktiv?",
     look: "Aussehen", adjust: "Farben anpassen", resetColors: "Farben zurücksetzen", block: "Block", classic: "Klassisch", round: "Rund",
     timeline: "Zeitleiste", hours: "Stunden ab jetzt", h: "Std.",
+    alarm: "Wecker der Uhr", alarmIcon: "Symbol", alarmTime: "Symbol und Uhrzeit",
     events: "Termine", leadTime: "Einblenden", before: "vorher", wholeDay: "ganzer Tag",
     hideAfter: "Ausblenden", atStart: "bei Beginn", after: "nach Beginn", atEnd: "am Ende",
     allDay: "Ganztägige", showPlace: "Ort", alwaysNext: "Nächsten immer anzeigen", always: "Immer", alwaysNextHint: "Auch den von morgen",
@@ -77,6 +79,7 @@ const TEXT = {
     wait: "Connecting to the watch …", ready: "Changes show on the watch right away.", failed: "Not saved. Is the watchface active on the watch?",
     look: "Appearance", adjust: "Adjust colors", resetColors: "Reset colors", block: "Block", classic: "Classic", round: "Round",
     timeline: "Timeline", hours: "Hours from now", h: "h",
+    alarm: "Watch alarm", alarmIcon: "Icon", alarmTime: "Icon and time",
     events: "Events", leadTime: "Show", before: "before", wholeDay: "all day",
     hideAfter: "Hide", atStart: "at start", after: "after start", atEnd: "at end",
     allDay: "All-day events", showPlace: "Place", alwaysNext: "Always show next", always: "Always", alwaysNextHint: "Even tomorrow's",
@@ -180,7 +183,9 @@ function draw() {
         preview, el("div", { class: "areas" }, ...Object.keys(DEFAULTS.colors).map(areaButton)),
         palette,
         el("button", { class: "reset", type: "button", onclick: () => set("colors", { ...DEFAULTS.colors }) }, t.resetColors))),
-    section("timeline", `${settings.hours} ${t.h}`, select("hours", [6, 8, 12, 18, 24].map(n => [n, `${n} ${t.h}`]))),
+    section("timeline", `${settings.hours} ${t.h}`, 
+      select("hours", [6, 8, 12, 18, 24].map(n => [n, `${n} ${t.h}`])),
+      select("alarm", [["off", t.off], ["icon", t.alarmIcon], ["time", t.alarmTime]])),
     section("events", settings.alwaysNext ? t.always : lead.find(([value]) => value === settings.leadTime)?.[1] ?? "",
       toggle("alwaysNext", t.alwaysNextHint),
       ...(settings.alwaysNext ? [] : [select("leadTime", lead)]),

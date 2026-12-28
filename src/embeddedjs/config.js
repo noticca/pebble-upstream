@@ -58,6 +58,9 @@ export const WEATHER = {
 	staleAfter: 2 * 60			// minutes without a connection until the temperature turns into "--"
 };
 
+// Beside the timeline like the forecast icons, the time is written below the icon
+export const ALARM = { height: 26, timeHeight: 16 };
+
 export const PANEL = { x: 32, y: 132, width: RIGHT - 32, height: 90, radius: 8, padding: 9 };
 
 export const STATUS = { x: 2, y: 198, size: 28 };
@@ -71,6 +74,7 @@ export const SETTINGS = {
 	allDay: false,
 	showPlace: false,
 	alwaysNext: false,
+	alarm: "icon",				// next alarm of the watch: "off", "icon", "time" (icon and time)
 	lowBattery: 20,
 	stepGoal: 8000,
 	colors: {

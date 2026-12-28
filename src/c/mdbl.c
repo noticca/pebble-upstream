@@ -10,6 +10,7 @@ int main(void) {
     .stack = 5120,
     .slot = 34816,
     .chunk = 15360,
+    .fxBuildFFI = fxBuildFFI,   // for the functions listed in manifest.json
 #ifdef PBL_DEBUG
     .flags = kModdableCreationFlagDebug,
 #endif

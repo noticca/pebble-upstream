@@ -35,6 +35,22 @@ export function drawOutlinedIcon(render, name, color, outline, cx, cy, scale) {
 	drawIcon(render, name, color, cx, cy, scale);
 }
 
+// An alarm clock, centered on cx, cy.
+export function drawAlarm(render, colors, cx, cy) {
+	const disc = (color, x, y, radius) => render.drawCircle(color, x, y, radius, 0, 360);
+	disc(colors.background, cx, cy, 13);
+	for (const side of [-7, 7]) {
+		disc(colors.background, cx + side, cy - 8, 6);
+		disc(colors.outline, cx + side, cy - 8, 5);
+		disc(colors.warning, cx + side, cy - 8, 3);
+		render.fillRectangle(colors.outline, cx + side - 1, cy + 8, 3, 4);
+	}
+	disc(colors.outline, cx, cy, 10);
+	disc(colors.cloud, cx, cy, 7);
+	render.fillRectangle(colors.outline, cx - 1, cy - 5, 2, 7);
+	render.fillRectangle(colors.outline, cx - 1, cy, 6, 2);
+}
+
 // The weather icons come from tools/make-weather-icons.py.
 const WEATHER_ORDER = "spcrRnNm?LM";
 const WEATHER_COLORS = ["background", "outline", "weather", "cloud", "gray", "storm", "water", "moon"];

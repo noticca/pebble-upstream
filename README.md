@@ -2,7 +2,7 @@
 
 ![A container ship going upstream](store/banner.png)
 
-A watchface for the Pebble Time 2, written with Alloy. The timeline on the left shows what is coming towards you: daylight, events and changes in the weather. It also shows the time, the date, the current weather, your steps, and an event panel shortly before an event begins. Texts are in German and English.
+A watchface for the Pebble Time 2, written with Alloy. The timeline on the left shows what is coming towards you: daylight, events, changes in the weather and the next alarm of the watch. It also shows the time, the date, the current weather, your steps, and an event panel shortly before an event begins. Texts are in German and English.
 
 ![Time and forecast](screenshots/emery_1.png) ![Event panel](screenshots/emery_2.png) ![Round typeface](screenshots/emery_4.png)
 

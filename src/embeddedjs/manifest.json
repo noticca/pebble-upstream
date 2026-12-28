@@ -19,5 +19,16 @@
 		"*": [
 			"./assets/*"
 		]
+	},
+	"ffi": {
+		"sources": [
+			"../c/alarm.c"
+		],
+		"functions": {
+			"nextAlarm": {
+				"arguments": [],
+				"returns": "uint32_t"
+			}
+		}
 	}
 }

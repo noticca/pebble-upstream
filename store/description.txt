@@ -4,6 +4,7 @@ TIMELINE
 - Day and night, with sunrise and sunset
 - Your calendar events as blocks
 - Upcoming changes in the weather as small icons
+- The next alarm set on the watch
 - The marker shows where you are now, everything below it is still ahead
 
 AT A GLANCE

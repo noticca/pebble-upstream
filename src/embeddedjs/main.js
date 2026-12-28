@@ -1,10 +1,10 @@
 import Poco from "commodetto/Poco";
 import Battery from "embedded:sensor/Battery";
 import Health from "pebble/health";
-import { COLORS, TIMELINE, CLOCK, DATE, STEPS, WEEKDAYS, SUN, WEATHER, PANEL, STATUS, SETTINGS } from "config";
-import { drawTimeline, weatherMarks, drawNow } from "timeline";
+import { COLORS, TIMELINE, CLOCK, DATE, STEPS, WEEKDAYS, SUN, WEATHER, PANEL, STATUS, SETTINGS, ALARM } from "config";
+import { drawTimeline, alarmMark, weatherMarks, drawNow } from "timeline";
 import { setTypeface, digitWidth, drawDigit, drawNumber, drawTurnedWord } from "typeface";
-import { drawIcon, drawOutlinedIcon, drawWeather } from "icons";
+import { drawIcon, drawOutlinedIcon, drawAlarm, drawWeather } from "icons";
 import { visibleEvents, panelEvent } from "events";
 import { phone, connectPhone } from "phone";
 
@@ -139,11 +139,13 @@ function eventTime(event, now) {
 	const day = (start.getDate() === today.getDate()) ? "" : weekdays[start.getDay()] + " ";
 	if (event.a)
 		return day || weekdays[start.getDay()];
-	const minutes = String(start.getMinutes()).padStart(2, "0");
-	const hours = start.getHours();
-	if (watch.hour12)
-		return `${day}${hours % 12 || 12}:${minutes}${hours < 12 ? "A" : "P"}`;
-	return `${day}${hours}:${minutes}`;
+	const period = watch.hour12 ? (start.getHours() < 12 ? "A" : "P") : "";
+	return `${day}${clockTime(start)}${period}`;
+}
+
+function clockTime(date) {
+	const hours = date.getHours();
+	return `${watch.hour12 ? hours % 12 || 12 : hours}:${String(date.getMinutes()).padStart(2, "0")}`;
 }
 
 function wrap(text, font, room) {
@@ -262,9 +264,14 @@ function draw(event) {
 	const stale = !weather || now - Math.max(lastContact, weather.at) > WEATHER.staleAfter * 60;
 	const sun = sunTimes();
 	const minutes = lastDate.getHours() * 60 + lastDate.getMinutes();
-	const marks = (!stale && weather.hours) ? weatherMarks(weather, sun, now, minutes, render.height, settings.hours) : [];
+	const alarmTime = ("off" === settings.alarm) ? 0 : Natives.nextAlarm();
+	const withTime = "time" === settings.alarm && !panel;		// on the bar the time would be illegible
+	const alarm = alarmMark(alarmTime, now, render.height, settings.hours, withTime);
+	const marks = (!stale && weather.hours) ? weatherMarks(weather, sun, now, minutes, render.height, settings.hours, alarm) : [];
 	// Hour numbers make room for everything else in their column
 	const taken = marks.map(({ y }) => [y - (WEATHER.mark.height >> 1), y + (WEATHER.mark.height >> 1)]);
+	if (alarm)
+		taken.push([alarm.from, alarm.to]);
 	if (weather)
 		taken.push([0, WEATHER.y + (WEATHER.height >> 1)]);
 	if (panel)
@@ -283,6 +290,14 @@ function draw(event) {
 	// Layer 2
 	if (weather)
 		drawCurrentWeather(weather, stale, minutes < sun.rise || minutes >= sun.set, marks, !!panel);
+	if (alarm) {
+		const x = panel ? WEATHER.mark.panelX : WEATHER.mark.x;
+		drawAlarm(render, colors, x, alarm.y);
+		if (withTime) {
+			const text = clockTime(new Date(alarmTime * 1000));
+			render.drawText(text, placeFont, colors.mark, x + 1 - (render.getTextWidth(text, placeFont) >> 1), alarm.to - ALARM.timeHeight - 3);
+		}
+	}
 	drawStatus();
 	render.end();
 }

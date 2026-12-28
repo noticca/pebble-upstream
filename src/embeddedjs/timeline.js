@@ -1,5 +1,5 @@
 // The timeline on the left edge: past above "now", future below.
-import { TIMELINE, WEATHER } from "config";
+import { TIMELINE, WEATHER, ALARM } from "config";
 import { drawNumber } from "typeface";
 
 const DAY = 24 * 60;
@@ -75,8 +75,21 @@ export function drawNow(render, color) {
 	render.drawCircle(color, dotX, nowY, dotRadius, 0, 360);
 }
 
+// The place of the next alarm: { time, y, from, to }, undefined while it is further away than the timeline reaches.
+export function alarmMark(time, now, height, hours, withTime) {
+	const { nowY, dotRadius } = TIMELINE;
+	const line = nowY + (time - now) / 60 * (height - nowY) / (hours * 60);
+	if (!time || time < now || line >= height)
+		return;
+	const half = ALARM.height >> 1;
+	const below = half + (withTime ? ALARM.timeHeight : 0);
+	const y = Math.round(Math.min(Math.max(line, nowY + dotRadius + half), height - below));
+	return { time, y, from: y - half, to: y + below };
+}
+
 // Where the forecast changes: [{ code, night, y }]. The icons travel up with the timeline.
-export function weatherMarks(weather, sun, now, minutes, height, hours) {
+// They make way for the alarm but keep the order in time, without room they are left out.
+export function weatherMarks(weather, sun, now, minutes, height, hours, alarm) {
 	const { nowY, dotRadius } = TIMELINE;
 	const { maxMarks, mark } = WEATHER;
 	const scale = (height - nowY) / (hours * 60);
@@ -94,8 +107,10 @@ export function weatherMarks(weather, sun, now, minutes, height, hours) {
 			break;
 		kind = KINDS[code];
 		// A change that is close to now or to the bottom moves a little, so its icon fits
-		const y = Math.round(Math.min(Math.max(line, nowY + dotRadius + half), height - half));
-		if (y - last < mark.height)
+		let y = Math.round(Math.min(Math.max(line, nowY + dotRadius + half), height - half));
+		if (alarm && y + half > alarm.from && y - half < alarm.to)
+			y = (t < alarm.time) ? alarm.from - half : alarm.to + half;
+		if (y - last < mark.height || y > height - half)
 			continue;
 		const time = (minutes + (t - now) / 60) % DAY;
 		result.push({ code, night: time < sun.rise || time >= sun.set, y });

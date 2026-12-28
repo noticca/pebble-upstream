@@ -1,1 +1,1 @@
-First release.
+New: the next alarm set on the watch appears beside the timeline, as an icon or as an icon with the time. You can turn it off in the settings.
