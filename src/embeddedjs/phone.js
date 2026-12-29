@@ -1,9 +1,9 @@
 // Data from the phone. The last state is stored, so the face is complete right after it starts.
 import Message from "pebble/message";
 
-export const phone = { weather: undefined, events: [], settings: {} };
+export const phone = { weather: undefined, events: [], battery: undefined, settings: {} };
 
-const FIELDS = { WEATHER: "weather", EVENTS: "events", SETTINGS: "settings" };
+const FIELDS = { WEATHER: "weather", EVENTS: "events", PHONE: "battery", SETTINGS: "settings" };
 
 export function connectPhone(onChange) {
 	for (const key in FIELDS) {

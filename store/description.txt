@@ -12,15 +12,18 @@ AT A GLANCE
 - A step bar that turns green close to your daily goal and earns a star when you reach it
 - A small mushroom that climbs the step bar from half your daily goal on, until the star takes over
 - A panel with time and title shortly before an event begins
-- Warnings for a low battery and a lost Bluetooth connection
+- Warnings when the battery of the watch or the phone runs low, and when the Bluetooth connection is lost
+- A night view, white on black, from sunset to sunrise
 
 SETTINGS
-- Three typefaces: Block, Classic and Round
+- Four designs: Amber, Original, Anthracite green and Anthracite red
 - Every main color can be changed
+- Night view: automatic, always or never
+- Three typefaces: Block, Classic and Round
 - 6 to 24 hours on the timeline
 - When event panels appear and disappear, all-day events, places
-- Daily step goal and battery warning
+- Daily step goal and battery warnings
 
 Weather, calendar and steps are optional: the face works without these permissions. Texts are in English and German.
 
-Typefaces Classic and Round are based on Inter and Nunito (SIL Open Font License 1.1).
+Typefaces Classic and Round are based on Archivo and Nunito (SIL Open Font License 1.1).

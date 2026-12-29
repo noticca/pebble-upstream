@@ -2,9 +2,9 @@
 
 ![A container ship going upstream](store/banner.png)
 
-A watchface for the Pebble Time 2, written with Alloy. The timeline on the left shows what is coming towards you: daylight, events, changes in the weather and the next alarm of the watch. It also shows the time, the date, the current weather, your steps, and an event panel shortly before an event begins. Texts are in German and English.
+A watchface for the Pebble Time 2, written with Alloy. The timeline on the left shows what is coming towards you: daylight, events, changes in the weather and the next alarm of the watch. It also shows the time, the date, the current weather, your steps, and an event panel shortly before an event begins. It comes in four designs and turns dark from sunset to sunrise. Texts are in German and English.
 
-![Time and forecast](screenshots/emery_1.png) ![Event panel](screenshots/emery_2.png) ![Round typeface](screenshots/emery_4.png)
+![Time and forecast](screenshots/emery_1.png) ![Event panel](screenshots/emery_2.png) ![Night view](screenshots/emery_4.png)
 
 ## Build
 
@@ -23,7 +23,7 @@ Raise `version` in `package.json` and push to `main`. The Build workflow builds 
 
 ## Fonts
 
-The typefaces "Classic" and "Round" are pixel renderings of [Inter](https://github.com/rsms/inter) and [Nunito](https://github.com/googlefonts/nunito), both under the SIL Open Font License 1.1 (see `licenses`). The typeface "Block" and all icons were made for this project.
+The typefaces "Classic" and "Round" are pixel renderings of [Archivo](https://github.com/Omnibus-Type/Archivo) and [Nunito](https://github.com/googlefonts/nunito), both under the SIL Open Font License 1.1 (see `licenses`). The typeface "Block" and all icons were made for this project.
 
 ## Support
 

@@ -3,7 +3,7 @@
 import * as block from "block";
 
 const ENTRY = 6;		// bytes per glyph in the index
-const DIGIT_GLYPHS = 70;
+const DIGIT_GLYPHS = 50;
 const WORDS = ["SO", "MO", "DI", "MI", "DO", "FR", "SA", "SU", "TU", "WE", "TH"];
 const RECTANGLES = (DIGIT_GLYPHS + WORDS.length) * ENTRY;
 
@@ -17,14 +17,13 @@ export function setTypeface(next) {
 	data = ("block" === next) ? undefined : new Uint8Array(new Resource(`${next}.bin`));
 }
 
-// variant 10 is the minutes' weight, for styles that have one
-export function digitWidth(digit, style, variant = 0) {
-	return data ? data[(style.glyphs + variant + digit) * ENTRY + 4] : block.digitWidth(digit, style);
+export function digitWidth(digit, style) {
+	return data ? data[(style.glyphs + digit) * ENTRY + 4] : block.digitWidth(digit, style);
 }
 
-export function drawDigit(render, digit, color, x, y, style, variant = 0) {
+export function drawDigit(render, digit, color, x, y, style) {
 	if (data)
-		drawGlyph(render, style.glyphs + variant + digit, color, x, y);
+		drawGlyph(render, style.glyphs + digit, color, x, y);
 	else
 		block.drawDigit(render, digit, color, x, y, style);
 }

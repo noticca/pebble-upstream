@@ -1,3 +1,5 @@
-New: the next alarm set on the watch appears beside the timeline, as an icon or as an icon with the time.
-New: a small mushroom climbs the step bar from half your daily goal on, until the star takes over.
-You can turn both off in the settings.
+New: four designs to choose from in the settings. Amber is the new default, saved colors stay as they are.
+New: a night view, white on black, from sunset to sunrise. It can also be always on or off.
+New: a warning when the battery of the phone runs low.
+Better: the typefaces Classic and Round have wider, even digits.
+Changed: the default step goal is 10,000.

@@ -3,7 +3,6 @@
 const ICONS = {
 	bolt: [9, 0x01C, 0x038, 0x070, 0x0FE, 0x1FC, 0x038, 0x070, 0x060, 0x0C0],
 	battery: [12, 0xFFE, 0x802, 0x803, 0x803, 0x803, 0x802, 0xFFE],
-	batteryLow: [12, 0xFFE, 0x802, 0xB03, 0xB03, 0xB03, 0x802, 0xFFE],
 	batteryFull: [12, 0xFFE, 0xFFE, 0xFFF, 0xFFF, 0xFFF, 0xFFE, 0xFFE],
 	bluetooth: [7, 0x08, 0x0C, 0x4A, 0x29, 0x1A, 0x0C, 0x1A, 0x29, 0x4A, 0x0C, 0x08],
 	star: [13, 0x0040, 0x00E0, 0x00E0, 0x01F0, 0x1FFF, 0x0FFE, 0x07FC, 0x03F8, 0x03F8, 0x07FC, 0x07BC, 0x0E0E]
@@ -33,6 +32,22 @@ export function drawOutlinedIcon(render, name, color, outline, cx, cy, scale) {
 	for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]])
 		drawIcon(render, name, outline, cx + dx, cy + dy, scale);
 	drawIcon(render, name, color, cx, cy, scale);
+}
+
+// A watch or a phone that is almost empty. x, y: top left corner of its 28 × 34 pixel field
+export function drawLowDevice(render, colors, device, x, y) {
+	const { mark, background, warning } = colors;
+	if ("watch" === device) {
+		render.fillRectangle(mark, x + 7, y + 2, 14, 30);		// strap
+		render.drawRoundRect(x + 4, y + 8, 20, 18, mark, 2);
+		render.fillRectangle(background, x + 6, y + 10, 16, 14);
+		render.fillRectangle(warning, x + 7, y + 19, 14, 4);
+	}
+	else {
+		render.drawRoundRect(x + 5, y + 2, 17, 30, mark, 2);
+		render.fillRectangle(background, x + 7, y + 5, 13, 24);
+		render.fillRectangle(warning, x + 8, y + 22, 11, 6);
+	}
 }
 
 // An alarm clock, centered on cx, cy.

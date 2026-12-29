@@ -1,4 +1,4 @@
-// Runs on the phone: reads weather and calendar from the Pebble plugins and sends them to the watch.
+// Runs on the phone: reads weather, calendar and battery level from the Pebble plugins and sends them to the watch.
 
 var MAX_EVENTS = 6;
 var MAX_PAST = 2;
@@ -107,6 +107,16 @@ function pastEvents(now) {
   }).slice(-MAX_PAST);
 }
 
+var level;		// last battery level sent
+
+function onPhone(envelope) {
+  var p = envelope.instances[0] && envelope.instances[0].properties;
+  var value = p && p.battery_level && p.battery_level.numericValue;
+  if (!value || value.value === level) return;
+  level = value.value;
+  send('PHONE', level);
+}
+
 function onError(name) {
   return function (error) { console.log(name + ': ' + error.code + ' ' + error.message); };
 }
@@ -146,5 +156,13 @@ Pebble.addEventListener('ready', function () {
     limit: 20,
     onData: onEvents,
     onError: onError('calendar')
+  });
+  Pebble.subscribeToSource({
+    category: 'phone',
+    item: 'phone_state',
+    properties: ['battery_level'],
+    limit: 1,
+    onData: onPhone,
+    onError: onError('phone')
   });
 });

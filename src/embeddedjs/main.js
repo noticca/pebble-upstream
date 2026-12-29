@@ -1,10 +1,10 @@
 import Poco from "commodetto/Poco";
 import Battery from "embedded:sensor/Battery";
 import Health from "pebble/health";
-import { COLORS, TIMELINE, CLOCK, DATE, STEPS, WEEKDAYS, SUN, WEATHER, PANEL, STATUS, SETTINGS, ALARM } from "config";
+import { COLORS, TIMELINE, CLOCK, DATE, STEPS, WEEKDAYS, SUN, WEATHER, PANEL, STATUS, SETTINGS, ALARM, DARK } from "config";
 import { drawTimeline, alarmMark, weatherMarks, drawNow } from "timeline";
 import { setTypeface, digitWidth, drawDigit, drawNumber, drawTurnedWord } from "typeface";
-import { drawIcon, drawOutlinedIcon, drawAlarm, drawMushroom, drawWeather } from "icons";
+import { drawIcon, drawOutlinedIcon, drawAlarm, drawLowDevice, drawMushroom, drawWeather } from "icons";
 import { visibleEvents, panelEvent } from "events";
 import { phone, connectPhone } from "phone";
 
@@ -17,10 +17,11 @@ const panelSmallFont = new render.Font("Gothic-Bold", 24);
 
 const colors = {};
 let settings;
+let dark = false;			// night view
 
 function applySettings() {
 	settings = { ...SETTINGS, ...phone.settings };
-	const chosen = { ...SETTINGS.colors, ...phone.settings.colors };
+	const chosen = { ...SETTINGS.colors, ...phone.settings.colors, ...(dark && DARK) };
 	for (const [name, value] of Object.entries({
 		...COLORS, ...chosen,
 		mark: readableOn(chosen.background),
@@ -56,12 +57,12 @@ let blinkTimer;
 let blinkOn = true;
 
 // Draws digits so that the last one ends at `right`, and returns where the first one starts.
-function drawFlushRight(text, color, right, y, digit, gap, variant) {
+function drawFlushRight(text, color, right, y, digit, gap) {
 	let x = right + gap;
 	for (let i = text.length - 1; i >= 0; i--) {
 		const n = Number(text[i]);
-		x -= digitWidth(n, digit, variant) + gap;
-		drawDigit(render, n, color, x, y, digit, variant);
+		x -= digitWidth(n, digit) + gap;
+		drawDigit(render, n, color, x, y, digit);
 	}
 	return x;
 }
@@ -81,14 +82,14 @@ function drawClock(date, oneLine) {
 	const { right, hoursY, minutesY, compact } = CLOCK;
 	if (oneLine) {
 		const { y, digit, gap, colon } = compact;
-		const colonX = drawFlushRight(minutesText, colors.minutes, right, y, digit, gap, 10) - gap - colon;
+		const colonX = drawFlushRight(minutesText, colors.minutes, right, y, digit, gap) - gap - colon;
 		render.fillRectangle(colors.mark, colonX, y + 12, colon, colon);
 		render.fillRectangle(colors.mark, colonX, y + digit.height - 12 - colon, colon, colon);
 		drawFlushRight(hoursText, colors.hours, colonX - gap, y, digit, gap);
 	}
 	else {
 		drawFlushRight(hoursText, colors.hours, right, hoursY, CLOCK.digit, CLOCK.gap);
-		drawFlushRight(minutesText, colors.minutes, right, minutesY, CLOCK.digit, CLOCK.gap, 10);
+		drawFlushRight(minutesText, colors.minutes, right, minutesY, CLOCK.digit, CLOCK.gap);
 	}
 }
 
@@ -207,27 +208,39 @@ function steps() {
 	}
 }
 
-function drawStatus() {
+// What has to be shown at the bottom left, at most one icon for the watch and one for the phone
+function statusIcons() {
 	power = battery.sample() ?? power;		// undefined when nothing is new
 	const { percent, charging, plugged } = power;
-	const { x, y, size } = STATUS;
-	const cx = x + (size >> 1), cy = y + (size >> 1);
+	const connected = watch.connected.app;
+	const icons = [];
 	setBlinking(charging && percent < 100);
+	if (charging && percent < 100) icons.push("bolt");
+	else if (plugged) icons.push("batteryFull");
+	else if (percent <= settings.lowBattery) icons.push("watch");
+	else if (!connected) icons.push("bluetooth");
+	if (connected && phone.battery <= settings.lowPhone) icons.push("phone");
+	return icons;
+}
 
-	let icon, color;
-	if (charging && percent < 100) [icon, color] = ["bolt", colors.charging];
-	else if (plugged) [icon, color] = ["batteryFull", colors.charged];
-	else if (percent <= settings.lowBattery) [icon, color] = ["batteryLow", colors.warning];
-	else if (!watch.connected.app) [icon, color] = ["bluetooth", colors.warning];
-	else return;
-
-	render.drawRoundRect(x, y, size, size, colors.background, 5);
-	if ("bolt" === icon) {
-		if (blinkOn)
-			drawOutlinedIcon(render, icon, color, colors.outline, cx, cy, 2);
+function drawStatus(icons, stacked) {
+	const { width, height, gap } = STATUS;
+	let { x, bottom } = STATUS;
+	for (const icon of icons) {
+		const y = bottom - height;
+		const cx = x + (width >> 1), cy = y + (height >> 1);
+		render.drawRoundRect(x, y, width, height, colors.background, 5);
+		if ("watch" === icon || "phone" === icon)
+			drawLowDevice(render, colors, icon, x, y);
+		else if ("bolt" !== icon)
+			drawIcon(render, icon, "bluetooth" === icon ? colors.warning : colors.charged, cx, cy, 2);
+		else if (blinkOn)
+			drawOutlinedIcon(render, icon, colors.charging, colors.outline, cx, cy, 2);
+		if (stacked)
+			bottom = y - gap;
+		else
+			x += width + gap;
 	}
-	else
-		drawIcon(render, icon, color, cx, cy, 2);
 }
 
 function setBlinking(on) {
@@ -268,16 +281,26 @@ function draw(event) {
 	const stale = !weather || now - Math.max(lastContact, weather.at) > WEATHER.staleAfter * 60;
 	const sun = sunTimes();
 	const minutes = lastDate.getHours() * 60 + lastDate.getMinutes();
+	const night = minutes < sun.rise || minutes >= sun.set;
+	if (dark !== ("auto" === settings.dark ? night : "on" === settings.dark)) {
+		dark = !dark;
+		applySettings();
+	}
 	const alarmTime = ("off" === settings.alarm) ? 0 : Natives.nextAlarm();
 	const withTime = "time" === settings.alarm && !panel;		// on the bar the time would be illegible
-	const alarm = alarmMark(alarmTime, now, render.height, settings.hours, withTime);
-	const marks = (!stale && weather.hours) ? weatherMarks(weather, sun, now, minutes, render.height, settings.hours, alarm) : [];
+	const icons = statusIcons();
+	const rows = panel ? icons.length : Math.min(icons.length, 1);
+	const bottom = rows ? STATUS.bottom - rows * (STATUS.height + STATUS.gap) : render.height;
+	const alarm = alarmMark(alarmTime, now, render.height, settings.hours, withTime, bottom);
+	const marks = (!stale && weather.hours) ? weatherMarks(weather, sun, now, minutes, render.height, settings.hours, alarm, bottom) : [];
 	// Hour numbers make room for everything else in their column
 	const taken = marks.map(({ y }) => [y - (WEATHER.mark.height >> 1), y + (WEATHER.mark.height >> 1)]);
 	if (alarm)
 		taken.push([alarm.from, alarm.to]);
 	if (weather)
 		taken.push([0, WEATHER.y + (WEATHER.height >> 1)]);
+	if (rows)
+		taken.push([bottom, render.height]);
 	if (panel)
 		taken.push([CLOCK.compact.y, PANEL.y + PANEL.height]);
 
@@ -293,7 +316,7 @@ function draw(event) {
 	drawNow(render, colors.hours);
 	// Layer 2
 	if (weather)
-		drawCurrentWeather(weather, stale, minutes < sun.rise || minutes >= sun.set, marks, !!panel);
+		drawCurrentWeather(weather, stale, night, marks, !!panel);
 	if (alarm) {
 		const x = panel ? WEATHER.mark.panelX : WEATHER.mark.x;
 		drawAlarm(render, colors, x, alarm.y);
@@ -302,7 +325,7 @@ function draw(event) {
 			render.drawText(text, placeFont, colors.mark, x + 1 - (render.getTextWidth(text, placeFont) >> 1), alarm.to - ALARM.timeHeight - 3);
 		}
 	}
-	drawStatus();
+	drawStatus(icons, !!panel);
 	render.end();
 }
 

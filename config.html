@@ -34,8 +34,13 @@ input[type=checkbox]::after { content: ""; position: absolute; left: 3px; top: 3
 input[type=checkbox]:checked { background: var(--accent); }
 input[type=checkbox]:checked::after { left: 23px; }
 .faces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 2px 0 8px; }
-.faces button, .areas button { font: inherit; color: inherit; background: none; border: 2px solid var(--line); border-radius: 10px; min-height: 48px; }
+.designs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 4px; }
+.designs svg { width: 84px; margin: 0 auto 6px; border: 1px solid var(--line); }
+.head { display: flex; justify-content: space-between; margin: 10px 0 6px; }
+.head span { opacity: .7; font-size: 15px; }
+.faces button, .designs button, .areas button { font: inherit; color: inherit; background: none; border: 2px solid var(--line); border-radius: 10px; min-height: 48px; }
 button[aria-pressed=true] { border-color: var(--accent); background: var(--soft); }
+.designs button { padding: 10px 4px 8px; font-size: 15px; }
 .adjust { border-top: 1px solid var(--line); }
 .adjust > summary { justify-content: space-between; }
 #preview { width: 104px; margin: 0 auto 12px; border: 1px solid var(--line); }
@@ -55,35 +60,46 @@ button[aria-pressed=true] { border-color: var(--accent); background: var(--soft)
 <main id="main"></main>
 <script>
 "use strict";
+// The first one is the default
+const DESIGNS = {
+  amber: { background: 0xFFFFFF, hours: 0x000000, minutes: 0x555555, day: 0xAAAAAA, night: 0x555555, event: 0xFFAA00, weather: 0xFFAA00, steps: 0xFFAA00 },
+  original: { background: 0xFFFFFF, hours: 0xAA0000, minutes: 0x005500, day: 0xAAAAAA, night: 0x555555, event: 0x0055AA, weather: 0xFFAA00, steps: 0xFFAA00 },
+  anthraciteGreen: { background: 0xFFFFFF, hours: 0x555555, minutes: 0x005500, day: 0xAAAAAA, night: 0x555555, event: 0x005500, weather: 0xFFAA00, steps: 0x005500 },
+  anthraciteRed: { background: 0xFFFFFF, hours: 0x555555, minutes: 0xAA0000, day: 0xAAAAAA, night: 0x555555, event: 0xAA0000, weather: 0xFFAA00, steps: 0xAA0000 }
+};
 // Keep in step with SETTINGS in src/embeddedjs/config.js
 const DEFAULTS = {
   typeface: "block", hours: 12, leadTime: 60, hideAfter: 10, allDay: false, showPlace: false, alwaysNext: false,
   alarm: "icon",
-  lowBattery: 20, stepGoal: 8000, mushroom: true,
-  colors: { background: 0xFFFFFF, hours: 0xFF0000, minutes: 0x00AA00, day: 0xAAAAAA, night: 0x555555, event: 0x0055AA, weather: 0xFFAA00, steps: 0xFFAA00 }
+  lowBattery: 20, lowPhone: 20, stepGoal: 10000, mushroom: true,
+  dark: "auto", colors: DESIGNS.amber
 };
 const TEXT = {
   de: {
     wait: "Verbinde mit der Uhr …", ready: "Änderungen erscheinen sofort auf der Uhr.", failed: "Nicht gespeichert. Ist das Watchface auf der Uhr aktiv?",
-    look: "Aussehen", adjust: "Farben anpassen", resetColors: "Farben zurücksetzen", block: "Block", classic: "Klassisch", round: "Rund",
+    look: "Aussehen", design: "Design", adjusted: "angepasst", amber: "Bernstein", original: "Original", anthraciteGreen: "Anthrazit Grün", anthraciteRed: "Anthrazit Rot",
+    dark: "Nachtansicht", darkAuto: "Automatisch", darkOff: "Immer hell", darkOn: "Immer dunkel", darkHint: "Dunkel nach Sonnenuntergang",
+    typeface: "Schrift", adjust: "Farben anpassen", resetColors: "Zurück zu", block: "Block", classic: "Klassisch", round: "Rund",
     timeline: "Zeitleiste", hours: "Stunden ab jetzt", h: "Std.",
     alarm: "Wecker der Uhr", alarmIcon: "Symbol", alarmTime: "Symbol und Uhrzeit",
     events: "Termine", leadTime: "Einblenden", before: "vorher", wholeDay: "ganzer Tag",
     hideAfter: "Ausblenden", atStart: "bei Beginn", after: "nach Beginn", atEnd: "am Ende",
     allDay: "Ganztägige", showPlace: "Ort", alwaysNext: "Nächsten immer anzeigen", always: "Immer", alwaysNextHint: "Auch den von morgen",
-    warnings: "Warnungen", lowBattery: "Akku schwach ab", off: "Aus", stepGoal: "Tagesziel", mushroom: "Pilz", mushroomHint: "Ab dem halben Tagesziel",
+    warnings: "Akkuwarnung", at: "ab", lowBattery: "Akku der Uhr", lowPhone: "Akku des Handys", off: "Aus", stepGoal: "Tagesziel", mushroom: "Pilz", mushroomHint: "Ab dem halben Tagesziel",
     background: "Hintergrund", hoursColor: "Stunden", minutes: "Minuten", day: "Tag", night: "Nacht", event: "Termin", weather: "Wetter", steps: "Schritte",
     reset: "Alles zurücksetzen"
   },
   en: {
     wait: "Connecting to the watch …", ready: "Changes show on the watch right away.", failed: "Not saved. Is the watchface active on the watch?",
-    look: "Appearance", adjust: "Adjust colors", resetColors: "Reset colors", block: "Block", classic: "Classic", round: "Round",
+    look: "Appearance", design: "Design", adjusted: "adjusted", amber: "Amber", original: "Original", anthraciteGreen: "Anthracite green", anthraciteRed: "Anthracite red",
+    dark: "Night view", darkAuto: "Automatic", darkOff: "Always light", darkOn: "Always dark", darkHint: "Dark after sunset",
+    typeface: "Typeface", adjust: "Adjust colors", resetColors: "Back to", block: "Block", classic: "Classic", round: "Round",
     timeline: "Timeline", hours: "Hours from now", h: "h",
     alarm: "Watch alarm", alarmIcon: "Icon", alarmTime: "Icon and time",
     events: "Events", leadTime: "Show", before: "before", wholeDay: "all day",
     hideAfter: "Hide", atStart: "at start", after: "after start", atEnd: "at end",
     allDay: "All-day events", showPlace: "Place", alwaysNext: "Always show next", always: "Always", alwaysNextHint: "Even tomorrow's",
-    warnings: "Warnings", lowBattery: "Low battery at", off: "Off", stepGoal: "Daily goal", mushroom: "Mushroom", mushroomHint: "From half the daily goal",
+    warnings: "Battery warning", at: "at", lowBattery: "Watch battery", lowPhone: "Phone battery", off: "Off", stepGoal: "Daily goal", mushroom: "Mushroom", mushroomHint: "From half the daily goal",
     background: "Background", hoursColor: "Hours", minutes: "Minutes", day: "Day", night: "Night", event: "Event", weather: "Weather", steps: "Steps",
     reset: "Reset everything"
   }
@@ -149,8 +165,27 @@ function section(name, current, ...children) {
   return fold(name, "section", [el("b", {}, t[name]), el("span", {}, current)], el("div", { class: "body" }, ...children));
 }
 
+const picture = c => `<svg viewBox="0 0 200 228" style="display:block" font-family="system-ui,sans-serif" font-weight="800" text-anchor="middle">
+    <rect width="200" height="228" fill="${css(c.background)}"/><rect width="20" height="228" fill="${css(c.night)}"/><rect y="28" width="20" height="111" fill="${css(c.day)}"/>
+    <rect y="94" width="22" height="14" fill="${css(c.event)}"/><rect y="55" width="28" height="4" fill="${css(c.hours)}"/><circle cx="28" cy="57" r="6" fill="${css(c.hours)}"/>
+    <circle cx="30" cy="22" r="17" fill="${css(c.weather)}"/><text x="152" y="46" font-size="50" fill="${css(c.hours)}">27</text>
+    <text x="118" y="132" font-size="106" fill="${css(c.hours)}">10</text><text x="118" y="221" font-size="106" fill="${css(c.minutes)}">24</text>
+    <rect x="190" width="10" height="228" fill="#AAAAAA"/><rect x="190" y="91" width="10" height="137" fill="${css(c.steps)}"/></svg>`;
+const matches = design => Object.keys(DESIGNS[design]).filter(name => DESIGNS[design][name] === settings.colors[name]).length;
+
 function draw() {
   const c = settings.colors;
+  // The design with the most colors in common, so it is still known after single colors were changed
+  const nearest = Object.keys(DESIGNS).reduce((a, b) => matches(b) > matches(a) ? b : a);
+  const exact = matches(nearest) === Object.keys(c).length;
+  const design = name => {
+    const button = el("button", { id: `design-${name}`, type: "button", "aria-pressed": exact && name === nearest, onclick: () => set("colors", { ...DESIGNS[name] }) });
+    button.innerHTML = picture(DESIGNS[name]);
+    button.append(t[name]);
+    return button;
+  };
+  const designText = exact ? t[nearest] : `${t[nearest]}, ${t.adjusted}`;
+  const head = (name, current = "") => el("p", { class: "head" }, t[name], el("span", {}, current));
   const face = name => el("button", { id: `face-${name}`, type: "button", "aria-pressed": settings.typeface === name, onclick: () => set("typeface", name) }, t[name]);
   const areaButton = name => {
     const swatch = el("i");
@@ -167,22 +202,21 @@ function draw() {
   }
   const focused = document.activeElement?.id;
   const preview = el("div", { id: "preview" });
-  preview.innerHTML = `<svg viewBox="0 0 200 228" style="display:block" font-family="system-ui,sans-serif" font-weight="800" text-anchor="middle">
-    <rect width="200" height="228" fill="${css(c.background)}"/><rect width="20" height="228" fill="${css(c.night)}"/><rect y="28" width="20" height="111" fill="${css(c.day)}"/>
-    <rect y="94" width="22" height="14" fill="${css(c.event)}"/><rect y="55" width="28" height="4" fill="${css(c.hours)}"/><circle cx="28" cy="57" r="6" fill="${css(c.hours)}"/>
-    <circle cx="30" cy="22" r="17" fill="${css(c.weather)}"/><text x="152" y="46" font-size="50" fill="${css(c.hours)}">27</text>
-    <text x="118" y="132" font-size="106" fill="${css(c.hours)}">10</text><text x="118" y="221" font-size="106" fill="${css(c.minutes)}">24</text>
-    <rect x="190" width="10" height="228" fill="#AAAAAA"/><rect x="190" y="91" width="10" height="137" fill="${css(c.steps)}"/></svg>`;
+  preview.innerHTML = picture(c);
 
   const lead = [...[15, 30, 60, 120, 240].map(n => [n, `${minutes(n)} ${t.before}`]), [1440, t.wholeDay]];
   const goalText = settings.stepGoal.toLocaleString(language);
   main.replaceChildren(
-    section("look", t[settings.typeface],
+    section("look", designText,
+      head("design", exact ? "" : designText),
+      el("div", { class: "designs" }, ...Object.keys(DESIGNS).map(design)),
+      select("dark", [["auto", t.darkAuto], ["off", t.darkOff], ["on", t.darkOn]], settings.dark === "auto" ? t.darkHint : ""),
+      head("typeface"),
       el("div", { class: "faces" }, face("block"), face("classic"), face("round")),
       fold("adjust", "adjust", [t.adjust],
         preview, el("div", { class: "areas" }, ...Object.keys(DEFAULTS.colors).map(areaButton)),
         palette,
-        el("button", { class: "reset", type: "button", onclick: () => set("colors", { ...DEFAULTS.colors }) }, t.resetColors))),
+        el("button", { class: "reset", type: "button", onclick: () => set("colors", { ...DESIGNS[nearest] }) }, `${t.resetColors} ${t[nearest]}`))),
     section("timeline", `${settings.hours} ${t.h}`, 
       select("hours", [6, 8, 12, 18, 24].map(n => [n, `${n} ${t.h}`])),
       select("alarm", [["off", t.off], ["icon", t.alarmIcon], ["time", t.alarmTime]])),
@@ -192,8 +226,8 @@ function draw() {
       select("hideAfter", [[0, t.atStart], ...[5, 10, 15, 30].map(n => [n, `${minutes(n)} ${t.after}`]), ["end", t.atEnd]]),
       toggle("allDay"), toggle("showPlace")),
     section("steps", goalText, goal(), toggle("mushroom", t.mushroomHint)),
-    section("warnings", settings.lowBattery ? `${settings.lowBattery} %` : t.off,
-      select("lowBattery", [[0, t.off], ...[5, 10, 15, 20, 25, 30, 35, 40, 45, 50].map(n => [n, `${n} %`])])),
+    section("warnings", [...new Set([settings.lowBattery, settings.lowPhone].map(n => n ? `${n} %` : t.off))].join(" / "),
+      ...["lowBattery", "lowPhone"].map(name => select(name, [[0, t.off], ...[5, 10, 15, 20, 25, 30, 35, 40, 45, 50].map(n => [n, `${t.at} ${n} %`])]))),
     el("button", { id: "reset", class: "reset", type: "button", onclick: () => { settings = structuredClone(DEFAULTS); save(); draw(); } }, t.reset)
   );
   if (focused) document.getElementById(focused)?.focus({ preventScroll: true });

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Turns two open fonts into the pixel typefaces "classic" and "round" (needs Pillow).
 
-usage: tools/make-typefaces.py <Inter-ExtraBold.otf> <Inter-Black.otf> <Nunito[wght].ttf>
-Fonts: Inter and Nunito, both SIL Open Font License 1.1.
+usage: tools/make-typefaces.py <Archivo[wdth,wght].ttf> <Nunito[wght].ttf>
+Fonts: Archivo and Nunito, both SIL Open Font License 1.1.
 
 File format, little endian: per glyph u16 offset (in rectangles), u16 count, u8 width, u8 unused;
 then all rectangles as u8 x, y, w, h. The glyph order must match GROUPS and WORDS in typeface.js.
@@ -21,6 +21,55 @@ OVERSAMPLE = 8
 BOLDER = {DATE: 10, TEMPERATURE: 14}
 
 
+class Fixed:
+    """A font in one weight. Digits that do not fit are stretched."""
+    bolder = BOLDER
+
+    def __init__(self, path, weight):
+        self.font = load(path, weight)
+
+    def digits(self, ratio, extra):
+        return [draw(str(n), self.font, extra) for n in range(10)]
+
+
+class Adjustable:
+    """A font with a width axis. Takes every digit in the width that fits, so nothing is stretched."""
+    bolder = {}         # its narrow digits would clog up
+
+    def __init__(self, path, weight):
+        self.path, self.weight = path, weight
+        self.font = load(path, weight, 100)
+
+    def digits(self, ratio, extra):
+        found = [self.search(str(n), ratio) for n in range(10)]
+        usual = median(width for n, (_, width) in enumerate(found) if n != 1)
+        images = [image for image, _ in found]
+        images[1] = draw("1", load(self.path, self.weight, usual))
+        return images
+
+    def search(self, digit, ratio):
+        low, high = 62, 125     # the range of the axis
+        for _ in range(8):
+            width = (low + high) / 2
+            image = draw(digit, load(self.path, self.weight, width))
+            if image.width / image.height < ratio:
+                low = width
+            else:
+                high = width
+        return image, width
+
+
+def load(path, *axes):
+    font = ImageFont.truetype(path, 80 * OVERSAMPLE)
+    font.set_variation_by_axes(list(axes))
+    return font
+
+
+def median(values):
+    values = sorted(values)
+    return values[len(values) // 2]
+
+
 def draw(text, font, extra=0):
     """extra: thickens the strokes beyond the heaviest weight of the font."""
     left, top, right, bottom = font.getbbox(text, stroke_width=extra)
@@ -33,20 +82,19 @@ def fit(image, width, height):
     return image.resize((width, height), Image.BOX).point(lambda v: 255 if v >= 128 else 0)
 
 
-def digits(font, size, extra=0):
-    """Every digit gets the full height; its width follows the font, up to the given width."""
-    images = [draw(str(n), font, extra) for n in range(10)]
-    widest = max(image.width / image.height for image in images)
-    limit = size[0] / size[1]
-    squeeze = limit / widest
-    return [fit(image, max(3, min(size[0], round(image.width / image.height * squeeze * size[1]))), size[1])
-            for image in images]
+def digits(font, size):
+    """All digits get the full height and the full width. Only the 1 stays narrower, as the font has it."""
+    ratio = size[0] / size[1]
+    images = font.digits(ratio, font.bolder.get(size, 0))
+    usual = median(image.width / image.height for n, image in enumerate(images) if n != 1)
+    one = min(size[0], round(images[1].width / images[1].height * ratio / usual * size[1]))
+    return [fit(image, one if n == 1 else size[0], size[1]) for n, image in enumerate(images)]
 
 
 def word(text, font):
     """The two letters are stretched together to the exact length, then turned to read upwards."""
     gap = 3
-    letters = [draw(ch, font) for ch in text]
+    letters = [draw(ch, font.font) for ch in text]
     natural = sum(image.width for image in letters)
     result = Image.new("L", (WORD_LENGTH, WORD_THICKNESS), 0)
     first = round((WORD_LENGTH - gap) * letters[0].width / natural)
@@ -78,11 +126,10 @@ def rectangles(image):
     return sorted(done, key=lambda r: (r[1], r[0]))
 
 
-def write(path, hours, minutes, date, small):
+def write(path, clock, small):
     glyphs = []
-    for font, size in ((hours, CLOCK), (minutes, CLOCK), (hours, COMPACT), (minutes, COMPACT),
-                       (date, DATE), (small, TEMPERATURE), (small, LABEL)):
-        glyphs += digits(font, size, BOLDER.get(size, 0))
+    for font, size in ((clock, CLOCK), (clock, COMPACT), (small, DATE), (small, TEMPERATURE), (small, LABEL)):
+        glyphs += digits(font, size)
     glyphs += [word(text, small) for text in WORDS]
 
     index, data, known = b"", b"", {}
@@ -97,19 +144,10 @@ def write(path, hours, minutes, date, small):
 
 
 def main():
-    inter, inter_black, nunito = sys.argv[1:4]
-    size = 80 * OVERSAMPLE
-
-    def round_font(weight):
-        font = ImageFont.truetype(nunito, size)
-        font.set_variation_by_axes([weight])
-        return font
-
+    archivo, nunito = sys.argv[1:3]
     assets = Path(__file__).resolve().parent.parent / "src/embeddedjs/assets"
-    bold = ImageFont.truetype(inter, size)
-    black = ImageFont.truetype(inter_black, size)
-    write(assets / "classic.bin", bold, bold, black, black)
-    write(assets / "round.bin", round_font(500), round_font(1000), round_font(1000), round_font(1000))
+    write(assets / "classic.bin", Adjustable(archivo, 800), Adjustable(archivo, 900))
+    write(assets / "round.bin", Fixed(nunito, 850), Fixed(nunito, 900))
 
 
 main()
