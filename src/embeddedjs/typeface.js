@@ -4,8 +4,9 @@ import * as block from "block";
 
 const ENTRY = 6;		// bytes per glyph in the index
 const DIGIT_GLYPHS = 50;
-const WORDS = ["SO", "MO", "DI", "MI", "DO", "FR", "SA", "SU", "TU", "WE", "TH"];
-const RECTANGLES = (DIGIT_GLYPHS + WORDS.length) * ENTRY;
+// Letters of the weekdays: in the usual width, wider beside an I, narrower beside a W
+const USUAL = "ABCDEFGHIJKLMNOPQRSTUVWXZŚÅÖ", WIDE = "DGMQTV", NARROW = "EOT";
+const RECTANGLES = (DIGIT_GLYPHS + USUAL.length + WIDE.length + NARROW.length) * ENTRY;
 
 let name = "block";
 let data;
@@ -29,10 +30,21 @@ export function drawDigit(render, digit, color, x, y, style) {
 }
 
 export function drawTurnedWord(render, word, color, x, y, length, thickness) {
-	if (data)
-		drawGlyph(render, DIGIT_GLYPHS + WORDS.indexOf(word), color, x, y);
+	if (data) {
+		const first = letterGlyph(word[0], word[1]);
+		drawGlyph(render, first, color, x, y + length - data[first * ENTRY + 5]);
+		drawGlyph(render, letterGlyph(word[1], word[0]), color, x, y);
+	}
 	else
 		block.drawTurnedWord(render, word, color, x, y, length, thickness);
+}
+
+function letterGlyph(letter, other) {
+	if ("I" === other)
+		return DIGIT_GLYPHS + USUAL.length + WIDE.indexOf(letter);
+	if ("W" === other)
+		return DIGIT_GLYPHS + USUAL.length + WIDE.length + NARROW.indexOf(letter);
+	return DIGIT_GLYPHS + USUAL.indexOf(letter);
 }
 
 function drawGlyph(render, glyph, color, x, y) {

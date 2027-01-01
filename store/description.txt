@@ -16,6 +16,7 @@ AT A GLANCE
 - A night view, white on black, from sunset to sunrise
 
 SETTINGS
+- Ten languages: English, German, French, Spanish, Italian, Dutch, Portuguese, Polish, Swedish and Finnish
 - Four designs: Amber, Original, Anthracite green and Anthracite red
 - Every main color can be changed
 - Night view: automatic, always or never
@@ -24,6 +25,11 @@ SETTINGS
 - When event panels appear and disappear, all-day events, places
 - Daily step goal and battery warnings
 
-Weather, calendar and steps are optional: the face works without these permissions. Texts are in English and German.
+Weather, calendar and steps are optional: the face works without these permissions.
+
+If you like Upstream, you can support me, preferably on Ko-fi:
+https://ko-fi.com/noticca
+Buy Me a Coffee works too:
+https://buymeacoffee.com/noticca
 
 Typefaces Classic and Round are based on Archivo and Nunito (SIL Open Font License 1.1).

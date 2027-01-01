@@ -25,9 +25,9 @@ details[open] > summary::after { transform: rotate(225deg) translate(-2px, -2px)
 .body { padding: 0 14px 6px; }
 .body > :last-child { border-bottom: 0; }
 .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--line); }
-.row label { flex: 1; }
+.row label { flex: 1; min-width: 0; hyphens: auto; }
 .row small { display: block; opacity: .7; }
-select, input[type=number] { font: inherit; color: inherit; background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 8px; min-height: 44px; max-width: 66%; }
+select, input[type=number] { font: inherit; color: inherit; background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 8px; min-height: 44px; max-width: 74%; }
 input[type=number] { width: 110px; }
 input[type=checkbox] { appearance: none; flex: none; width: 50px; height: 30px; margin: 0; border-radius: 15px; background: rgba(128,128,128,.5); position: relative; cursor: pointer; }
 input[type=checkbox]::after { content: ""; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 12px; background: #fff; transition: left .15s; }
@@ -44,8 +44,8 @@ button[aria-pressed=true] { border-color: var(--accent); background: var(--soft)
 .adjust { border-top: 1px solid var(--line); }
 .adjust > summary { justify-content: space-between; }
 #preview { width: 104px; margin: 0 auto 12px; border: 1px solid var(--line); }
-.areas { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.areas button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 10px; text-align: left; }
+.areas { display: grid; grid-template-columns: auto auto; gap: 6px; }
+.areas button { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 4px 6px; text-align: left; }
 .areas i { width: 18px; height: 18px; border-radius: 5px; border: 1px solid #888; flex: none; }
 #palette { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-top: 12px; }
 #palette button { aspect-ratio: 1; border: 1px solid #888; border-radius: 6px; padding: 0; }
@@ -69,6 +69,7 @@ const DESIGNS = {
 };
 // Keep in step with SETTINGS in src/embeddedjs/config.js
 const DEFAULTS = {
+  language: "auto",
   typeface: "block", hours: 12, leadTime: 60, hideAfter: 10, allDay: false, showPlace: false, alwaysNext: false,
   alarm: "icon",
   lowBattery: 20, lowPhone: 20, stepGoal: 10000, mushroom: true,
@@ -87,6 +88,7 @@ const TEXT = {
     allDay: "Ganztägige", showPlace: "Ort", alwaysNext: "Nächsten immer anzeigen", always: "Immer", alwaysNextHint: "Auch den von morgen",
     warnings: "Akkuwarnung", at: "ab", lowBattery: "Akku der Uhr", lowPhone: "Akku des Handys", off: "Aus", stepGoal: "Tagesziel", mushroom: "Pilz", mushroomHint: "Ab dem halben Tagesziel",
     background: "Hintergrund", hoursColor: "Stunden", minutes: "Minuten", day: "Tag", night: "Nacht", event: "Termin", weather: "Wetter", steps: "Schritte",
+    language: "Sprache", languageAuto: "Automatisch", languageHint: "Wie auf der Uhr",
     reset: "Alles zurücksetzen"
   },
   en: {
@@ -101,12 +103,139 @@ const TEXT = {
     allDay: "All-day events", showPlace: "Place", alwaysNext: "Always show next", always: "Always", alwaysNextHint: "Even tomorrow's",
     warnings: "Battery warning", at: "at", lowBattery: "Watch battery", lowPhone: "Phone battery", off: "Off", stepGoal: "Daily goal", mushroom: "Mushroom", mushroomHint: "From half the daily goal",
     background: "Background", hoursColor: "Hours", minutes: "Minutes", day: "Day", night: "Night", event: "Event", weather: "Weather", steps: "Steps",
+    language: "Language", languageAuto: "Automatic", languageHint: "Same as the watch",
     reset: "Reset everything"
+  },
+  es: {
+    wait: "Conectando con el reloj …", ready: "Los cambios se ven al momento en el reloj.", failed: "No se ha guardado. ¿Está activa la esfera en el reloj?",
+    look: "Aspecto", design: "Diseño", adjusted: "modificado", amber: "Ámbar", original: "Original", anthraciteGreen: "Antracita verde", anthraciteRed: "Antracita rojo",
+    dark: "Vista nocturna", darkAuto: "Automática", darkOff: "Siempre clara", darkOn: "Siempre oscura", darkHint: "Oscura tras la puesta de sol",
+    typeface: "Tipo de letra", adjust: "Ajustar colores", resetColors: "Volver a", block: "Bloque", classic: "Clásica", round: "Redonda",
+    timeline: "Línea de tiempo", hours: "Horas desde ahora", h: "h",
+    alarm: "Alarma del reloj", alarmIcon: "Icono", alarmTime: "Icono y hora",
+    events: "Eventos", leadTime: "Mostrar", before: "antes", wholeDay: "todo el día",
+    hideAfter: "Ocultar", atStart: "al empezar", after: "tras empezar", atEnd: "al terminar",
+    allDay: "De todo el día", showPlace: "Lugar", alwaysNext: "Mostrar siempre el próximo", always: "Siempre", alwaysNextHint: "También el de mañana",
+    warnings: "Aviso de batería", at: "al", lowBattery: "Batería del reloj", lowPhone: "Batería del móvil", off: "No", stepGoal: "Objetivo diario", mushroom: "Seta", mushroomHint: "Desde la mitad del objetivo",
+    background: "Fondo", hoursColor: "Horas", minutes: "Minutos", day: "Día", night: "Noche", event: "Evento", weather: "Tiempo", steps: "Pasos",
+    language: "Idioma", languageAuto: "Automático", languageHint: "Como en el reloj",
+    reset: "Restablecer todo"
+  },
+  fi: {
+    wait: "Yhdistetään kelloon …", ready: "Muutokset näkyvät kellossa heti.", failed: "Ei tallennettu. Onko kellotaulu käytössä kellossa?",
+    look: "Ulkoasu", design: "Teema", adjusted: "muokattu", amber: "Meripihka", original: "Alkuperäinen", anthraciteGreen: "Antrasiitti, vihreä", anthraciteRed: "Antrasiitti, punainen",
+    dark: "Yönäkymä", darkAuto: "Automaattinen", darkOff: "Aina vaalea", darkOn: "Aina tumma", darkHint: "Tumma auringonlaskun jälkeen",
+    typeface: "Kirjasin", adjust: "Muokkaa värejä", resetColors: "Palauta", block: "Palikka", classic: "Klassinen", round: "Pyöreä",
+    timeline: "Aikajana", hours: "Tunteja eteenpäin", h: "h",
+    alarm: "Kellon herätys", alarmIcon: "Kuvake", alarmTime: "Kuvake ja aika",
+    events: "Tapahtumat", leadTime: "Näytä", before: "ennen", wholeDay: "koko päivän",
+    hideAfter: "Piilota", atStart: "alkaessa", after: "alun jälkeen", atEnd: "päättyessä",
+    allDay: "Koko päivän tapahtumat", showPlace: "Paikka", alwaysNext: "Näytä aina seuraava", always: "Aina", alwaysNextHint: "Myös huominen",
+    warnings: "Akkuvaroitus", at: "alle", lowBattery: "Kellon akku", lowPhone: "Puhelimen akku", off: "Ei", stepGoal: "Päivätavoite", mushroom: "Sieni", mushroomHint: "Kun puolet tavoitteesta on täynnä",
+    background: "Tausta", hoursColor: "Tunnit", minutes: "Minuutit", day: "Päivä", night: "Yö", event: "Tapahtuma", weather: "Sää", steps: "Askeleet",
+    language: "Kieli", languageAuto: "Automaattinen", languageHint: "Sama kuin kellossa",
+    reset: "Palauta kaikki"
+  },
+  fr: {
+    wait: "Connexion à la montre …", ready: "Les changements s’affichent aussitôt sur la montre.", failed: "Non enregistré. Le cadran est-il actif sur la montre ?",
+    look: "Apparence", design: "Thème", adjusted: "modifié", amber: "Ambre", original: "Original", anthraciteGreen: "Anthracite vert", anthraciteRed: "Anthracite rouge",
+    dark: "Vue de nuit", darkAuto: "Automatique", darkOff: "Toujours claire", darkOn: "Toujours sombre", darkHint: "Sombre après le coucher du soleil",
+    typeface: "Police", adjust: "Modifier les couleurs", resetColors: "Revenir à", block: "Bloc", classic: "Classique", round: "Ronde",
+    timeline: "Frise horaire", hours: "Heures à venir", h: "h",
+    alarm: "Réveil de la montre", alarmIcon: "Icône", alarmTime: "Icône et heure",
+    events: "Rendez-vous", leadTime: "Afficher", before: "avant", wholeDay: "toute la journée",
+    hideAfter: "Masquer", atStart: "au début", after: "après début", atEnd: "à la fin",
+    allDay: "Journées entières", showPlace: "Lieu", alwaysNext: "Toujours afficher le prochain", always: "Toujours", alwaysNextHint: "Même celui de demain",
+    warnings: "Alerte de batterie", at: "dès", lowBattery: "Batterie de la montre", lowPhone: "Batterie du téléphone", off: "Non", stepGoal: "Objectif du jour", mushroom: "Champignon", mushroomHint: "Dès la moitié de l’objectif",
+    background: "Fond", hoursColor: "Heures", minutes: "Minutes", day: "Jour", night: "Nuit", event: "Rendez-vous", weather: "Météo", steps: "Pas",
+    language: "Langue", languageAuto: "Automatique", languageHint: "Comme sur la montre",
+    reset: "Tout réinitialiser"
+  },
+  it: {
+    wait: "Connessione all’orologio …", ready: "Le modifiche appaiono subito sull’orologio.", failed: "Non salvato. Il quadrante è attivo sull’orologio?",
+    look: "Aspetto", design: "Tema", adjusted: "modificato", amber: "Ambra", original: "Originale", anthraciteGreen: "Antracite verde", anthraciteRed: "Antracite rosso",
+    dark: "Vista notturna", darkAuto: "Automatica", darkOff: "Sempre chiara", darkOn: "Sempre scura", darkHint: "Scura dopo il tramonto",
+    typeface: "Carattere", adjust: "Modifica i colori", resetColors: "Torna a", block: "Blocco", classic: "Classico", round: "Tondo",
+    timeline: "Linea del tempo", hours: "Ore da adesso", h: "h",
+    alarm: "Sveglia dell’orologio", alarmIcon: "Icona", alarmTime: "Icona e ora",
+    events: "Eventi", leadTime: "Mostra", before: "prima", wholeDay: "tutto il giorno",
+    hideAfter: "Nascondi", atStart: "all’inizio", after: "dopo l’inizio", atEnd: "alla fine",
+    allDay: "Di tutto il giorno", showPlace: "Luogo", alwaysNext: "Mostra sempre il prossimo", always: "Sempre", alwaysNextHint: "Anche quello di domani",
+    warnings: "Avviso batteria", at: "al", lowBattery: "Batteria dell’orologio", lowPhone: "Batteria del telefono", off: "No", stepGoal: "Obiettivo del giorno", mushroom: "Fungo", mushroomHint: "Da metà dell’obiettivo",
+    background: "Sfondo", hoursColor: "Ore", minutes: "Minuti", day: "Giorno", night: "Notte", event: "Evento", weather: "Meteo", steps: "Passi",
+    language: "Lingua", languageAuto: "Automatica", languageHint: "Come sull’orologio",
+    reset: "Ripristina tutto"
+  },
+  nl: {
+    wait: "Verbinden met het horloge …", ready: "Wijzigingen zijn meteen te zien op het horloge.", failed: "Niet opgeslagen. Is de wijzerplaat actief op het horloge?",
+    look: "Uiterlijk", design: "Ontwerp", adjusted: "aangepast", amber: "Amber", original: "Origineel", anthraciteGreen: "Antraciet groen", anthraciteRed: "Antraciet rood",
+    dark: "Nachtweergave", darkAuto: "Automatisch", darkOff: "Altijd licht", darkOn: "Altijd donker", darkHint: "Donker na zonsondergang",
+    typeface: "Lettertype", adjust: "Kleuren aanpassen", resetColors: "Terug naar", block: "Blok", classic: "Klassiek", round: "Rond",
+    timeline: "Tijdlijn", hours: "Uren vanaf nu", h: "uur",
+    alarm: "Wekker van het horloge", alarmIcon: "Pictogram", alarmTime: "Pictogram en tijd",
+    events: "Afspraken", leadTime: "Tonen", before: "vooraf", wholeDay: "hele dag",
+    hideAfter: "Verbergen", atStart: "bij het begin", after: "na het begin", atEnd: "aan het einde",
+    allDay: "Hele dag", showPlace: "Locatie", alwaysNext: "Volgende altijd tonen", always: "Altijd", alwaysNextHint: "Ook die van morgen",
+    warnings: "Batterijwaarschuwing", at: "vanaf", lowBattery: "Batterij van het horloge", lowPhone: "Batterij van de telefoon", off: "Uit", stepGoal: "Dagdoel", mushroom: "Paddenstoel", mushroomHint: "Vanaf de helft van het dagdoel",
+    background: "Achtergrond", hoursColor: "Uren", minutes: "Minuten", day: "Dag", night: "Nacht", event: "Afspraak", weather: "Weer", steps: "Stappen",
+    language: "Taal", languageAuto: "Automatisch", languageHint: "Zoals op het horloge",
+    reset: "Alles terugzetten"
+  },
+  pl: {
+    wait: "Łączenie z zegarkiem …", ready: "Zmiany od razu widać na zegarku.", failed: "Nie zapisano. Czy tarcza jest aktywna na zegarku?",
+    look: "Wygląd", design: "Motyw", adjusted: "zmieniony", amber: "Bursztyn", original: "Oryginalny", anthraciteGreen: "Antracyt i zieleń", anthraciteRed: "Antracyt i czerwień",
+    dark: "Widok nocny", darkAuto: "Automatycznie", darkOff: "Zawsze jasny", darkOn: "Zawsze ciemny", darkHint: "Ciemny po zachodzie słońca",
+    typeface: "Krój cyfr", adjust: "Dostosuj kolory", resetColors: "Wróć do:", block: "Blok", classic: "Klasyczny", round: "Okrągły",
+    timeline: "Oś czasu", hours: "Godziny od teraz", h: "godz.",
+    alarm: "Budzik zegarka", alarmIcon: "Ikona", alarmTime: "Ikona i godzina",
+    events: "Wydarzenia", leadTime: "Pokaż", before: "wcześniej", wholeDay: "cały dzień",
+    hideAfter: "Ukryj", atStart: "na początku", after: "po starcie", atEnd: "na końcu",
+    allDay: "Całodniowe", showPlace: "Miejsce", alwaysNext: "Zawsze pokazuj następne", always: "Zawsze", alwaysNextHint: "Także jutrzejsze",
+    warnings: "Ostrzeżenie o baterii", at: "od", lowBattery: "Bateria zegarka", lowPhone: "Bateria telefonu", off: "Wył.", stepGoal: "Cel dzienny", mushroom: "Grzyb", mushroomHint: "Od połowy celu",
+    background: "Tło", hoursColor: "Godziny", minutes: "Minuty", day: "Dzień", night: "Noc", event: "Wydarzenie", weather: "Pogoda", steps: "Kroki",
+    language: "Język", languageAuto: "Automatycznie", languageHint: "Jak na zegarku",
+    reset: "Przywróć wszystko"
+  },
+  pt: {
+    wait: "A ligar ao relógio …", ready: "As alterações aparecem logo no relógio.", failed: "Não foi guardado. O mostrador está ativo no relógio?",
+    look: "Aspeto", design: "Tema", adjusted: "alterado", amber: "Âmbar", original: "Original", anthraciteGreen: "Antracite verde", anthraciteRed: "Antracite vermelho",
+    dark: "Vista noturna", darkAuto: "Automática", darkOff: "Sempre clara", darkOn: "Sempre escura", darkHint: "Escura após o pôr do sol",
+    typeface: "Tipo de letra", adjust: "Ajustar cores", resetColors: "Voltar a", block: "Bloco", classic: "Clássico", round: "Redondo",
+    timeline: "Linha do tempo", hours: "Horas a partir de agora", h: "h",
+    alarm: "Alarme do relógio", alarmIcon: "Ícone", alarmTime: "Ícone e hora",
+    events: "Eventos", leadTime: "Mostrar", before: "antes", wholeDay: "todo o dia",
+    hideAfter: "Ocultar", atStart: "no início", after: "após o início", atEnd: "no fim",
+    allDay: "De dia inteiro", showPlace: "Local", alwaysNext: "Mostrar sempre o próximo", always: "Sempre", alwaysNextHint: "Mesmo o de amanhã",
+    warnings: "Aviso de bateria", at: "aos", lowBattery: "Bateria do relógio", lowPhone: "Bateria do telemóvel", off: "Não", stepGoal: "Objetivo diário", mushroom: "Cogumelo", mushroomHint: "A partir de metade do objetivo",
+    background: "Fundo", hoursColor: "Horas", minutes: "Minutos", day: "Dia", night: "Noite", event: "Evento", weather: "Tempo", steps: "Passos",
+    language: "Idioma", languageAuto: "Automático", languageHint: "Como no relógio",
+    reset: "Repor tudo"
+  },
+  sv: {
+    wait: "Ansluter till klockan …", ready: "Ändringar syns direkt på klockan.", failed: "Inte sparat. Är urtavlan aktiv på klockan?",
+    look: "Utseende", design: "Tema", adjusted: "ändrat", amber: "Bärnsten", original: "Original", anthraciteGreen: "Antracit grön", anthraciteRed: "Antracit röd",
+    dark: "Nattvy", darkAuto: "Automatisk", darkOff: "Alltid ljus", darkOn: "Alltid mörk", darkHint: "Mörk efter solnedgången",
+    typeface: "Typsnitt", adjust: "Anpassa färger", resetColors: "Tillbaka till", block: "Block", classic: "Klassisk", round: "Rund",
+    timeline: "Tidslinje", hours: "Timmar framåt", h: "h",
+    alarm: "Klockans alarm", alarmIcon: "Ikon", alarmTime: "Ikon och tid",
+    events: "Händelser", leadTime: "Visa", before: "innan", wholeDay: "hela dagen",
+    hideAfter: "Dölj", atStart: "vid start", after: "efter start", atEnd: "vid slut",
+    allDay: "Heldagshändelser", showPlace: "Plats", alwaysNext: "Visa alltid nästa", always: "Alltid", alwaysNextHint: "Även morgondagens",
+    warnings: "Batterivarning", at: "vid", lowBattery: "Klockans batteri", lowPhone: "Telefonens batteri", off: "Av", stepGoal: "Dagsmål", mushroom: "Svamp", mushroomHint: "Från halva dagsmålet",
+    background: "Bakgrund", hoursColor: "Timmar", minutes: "Minuter", day: "Dag", night: "Natt", event: "Händelse", weather: "Väder", steps: "Steg",
+    language: "Språk", languageAuto: "Automatiskt", languageHint: "Som på klockan",
+    reset: "Återställ allt"
   }
 };
-const language = navigator.language.startsWith("de") ? "de" : "en";
-const t = TEXT[language];
-document.documentElement.lang = language;
+const LANGUAGES = { de: "Deutsch", en: "English", es: "Español", fi: "Suomi", fr: "Français", it: "Italiano", nl: "Nederlands", pl: "Polski", pt: "Português", sv: "Svenska" };
+let language, t;
+// "auto": this page follows the phone, the watchface follows the watch
+function translate() {
+  const wanted = settings.language === "auto" ? navigator.language.slice(0, 2) : settings.language;
+  language = TEXT[wanted] ? wanted : "en";
+  t = TEXT[language];
+  document.documentElement.lang = language;
+}
 
 let settings = structuredClone(DEFAULTS);
 let area = "hours";
@@ -174,6 +303,7 @@ const picture = c => `<svg viewBox="0 0 200 228" style="display:block" font-fami
 const matches = design => Object.keys(DESIGNS[design]).filter(name => DESIGNS[design][name] === settings.colors[name]).length;
 
 function draw() {
+  translate();
   const c = settings.colors;
   // The design with the most colors in common, so it is still known after single colors were changed
   const nearest = Object.keys(DESIGNS).reduce((a, b) => matches(b) > matches(a) ? b : a);
@@ -228,6 +358,8 @@ function draw() {
     section("steps", goalText, goal(), toggle("mushroom", t.mushroomHint)),
     section("warnings", [...new Set([settings.lowBattery, settings.lowPhone].map(n => n ? `${n} %` : t.off))].join(" / "),
       ...["lowBattery", "lowPhone"].map(name => select(name, [[0, t.off], ...[5, 10, 15, 20, 25, 30, 35, 40, 45, 50].map(n => [n, `${t.at} ${n} %`])]))),
+    section("language", LANGUAGES[settings.language] ?? t.languageAuto,
+      select("language", [["auto", t.languageAuto], ...Object.entries(LANGUAGES)], settings.language === "auto" ? t.languageHint : "")),
     el("button", { id: "reset", class: "reset", type: "button", onclick: () => { settings = structuredClone(DEFAULTS); save(); draw(); } }, t.reset)
   );
   if (focused) document.getElementById(focused)?.focus({ preventScroll: true });
@@ -245,15 +377,15 @@ async function save() {
   }
 }
 
-state.textContent = t.wait;
 draw();
+state.textContent = t.wait;
 Pebble.addEventListener("ready", async event => {
   if (event.target !== "pkjs") return;
   const reply = await Pebble.sendMessage("pkjs", { type: "load" });
   connected = true;
   settings = { ...structuredClone(DEFAULTS), ...reply.settings, colors: { ...DEFAULTS.colors, ...reply.settings.colors } };
-  state.textContent = t.ready;
   draw();
+  state.textContent = t.ready;
 });
 </script>
 </body>

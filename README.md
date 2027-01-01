@@ -2,7 +2,7 @@
 
 ![A container ship going upstream](store/banner.png)
 
-A watchface for the Pebble Time 2, written with Alloy. The timeline on the left shows what is coming towards you: daylight, events, changes in the weather and the next alarm of the watch. It also shows the time, the date, the current weather, your steps, and an event panel shortly before an event begins. It comes in four designs and turns dark from sunset to sunrise. Texts are in German and English.
+A watchface for the Pebble Time 2, written with Alloy. The timeline on the left shows what is coming towards you: daylight, events, changes in the weather and the next alarm of the watch. It also shows the time, the date, the current weather, your steps, and an event panel shortly before an event begins. It comes in four designs and turns dark from sunset to sunrise. It speaks ten languages: English, German, French, Spanish, Italian, Dutch, Portuguese, Polish, Swedish and Finnish.
 
 ![Time and forecast](screenshots/emery_1.png) ![Event panel](screenshots/emery_2.png) ![Night view](screenshots/emery_4.png)
 
@@ -27,9 +27,11 @@ The typefaces "Classic" and "Round" are pixel renderings of [Archivo](https://gi
 
 ## Support
 
-If you like Upstream, you can buy me a coffee.
+If you like Upstream, you can support me, preferably on Ko-fi.
 
-[![Buy me a coffee](.github/coffee.svg)](https://buymeacoffee.com/noticca)
+[![Support me on Ko-fi](.github/ko-fi.svg)](https://ko-fi.com/noticca)
+
+[Buy Me a Coffee](https://buymeacoffee.com/noticca) works too.
 
 ## License
 

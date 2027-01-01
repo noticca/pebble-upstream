@@ -32,6 +32,7 @@ function applySettings() {
 	}))
 		colors[name] = render.makeColor(value >> 16, (value >> 8) & 0xFF, value & 0xFF);
 	setTypeface(settings.typeface);
+	weekdays = (WEEKDAYS["auto" === settings.language ? language() : settings.language] ?? WEEKDAYS.en).split(" ");
 }
 
 function readableOn(color) {
@@ -39,7 +40,7 @@ function readableOn(color) {
 	return (brightness > 1275) ? 0x000000 : 0xFFFFFF;
 }
 
-const weekdays = WEEKDAYS[language()] ?? WEEKDAYS.en;
+let weekdays;
 
 function language() {
 	try {
@@ -117,7 +118,8 @@ function drawPanel(event, now) {
 
 	let top = y + 5;
 	const time = eventTime(event, now);
-	const timeFont = (render.getTextWidth(time, panelTimeFont) <= room) ? panelTimeFont : panelTitleFont;
+	// The large font lacks Ś, Å and Ö
+	const timeFont = (/[^ -~]/.test(time) || render.getTextWidth(time, panelTimeFont) > room) ? panelTitleFont : panelTimeFont;
 	render.drawText(time, timeFont, colors.onEvent, left, top);
 	top += 33;
 	if (settings.showPlace && event.p) {

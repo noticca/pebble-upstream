@@ -1,5 +1,2 @@
-New: four designs to choose from in the settings. Amber is the new default, saved colors stay as they are.
-New: a night view, white on black, from sunset to sunrise. It can also be always on or off.
-New: a warning when the battery of the phone runs low.
-Better: the typefaces Classic and Round have wider, even digits.
-Changed: the default step goal is 10,000.
+New: eight more languages. Upstream now speaks English, German, French, Spanish, Italian, Dutch, Portuguese, Polish, Swedish and Finnish.
+New: choose the language in the settings, or let the face follow the language of the watch.

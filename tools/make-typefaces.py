@@ -4,8 +4,8 @@
 usage: tools/make-typefaces.py <Archivo[wdth,wght].ttf> <Nunito[wght].ttf>
 Fonts: Archivo and Nunito, both SIL Open Font License 1.1.
 
-File format, little endian: per glyph u16 offset (in rectangles), u16 count, u8 width, u8 unused;
-then all rectangles as u8 x, y, w, h. The glyph order must match GROUPS and WORDS in typeface.js.
+File format, little endian: per glyph u16 offset (in rectangles), u16 count, u8 width, u8 height;
+then all rectangles as u8 x, y, w, h. The glyph order must match that in typeface.js.
 """
 import struct
 import sys
@@ -15,8 +15,8 @@ from PIL import Image, ImageDraw, ImageFont
 
 # name: (width, height) of a digit, as in config.js
 CLOCK, COMPACT, DATE, TEMPERATURE, LABEL = (56, 80), (30, 53), (24, 42), (16, 27), (11, 17)
-WORDS = ["SO", "MO", "DI", "MI", "DO", "FR", "SA", "SU", "TU", "WE", "TH"]
-WORD_LENGTH, WORD_THICKNESS = 42, 24
+USUAL, WIDE, NARROW = "ABCDEFGHIJKLMNOPQRSTUVWXZŚÅÖ", "DGMQTV", "EOT"
+WORD_THICKNESS = 24
 OVERSAMPLE = 8
 BOLDER = {DATE: 10, TEMPERATURE: 14}
 
@@ -91,19 +91,31 @@ def digits(font, size):
     return [fit(image, one if n == 1 else size[0], size[1]) for n, image in enumerate(images)]
 
 
-def word(text, font):
-    """The two letters are stretched together to the exact length, then turned to read upwards."""
-    gap = 3
-    letters = [draw(ch, font.font) for ch in text]
-    natural = sum(image.width for image in letters)
-    result = Image.new("L", (WORD_LENGTH, WORD_THICKNESS), 0)
-    first = round((WORD_LENGTH - gap) * letters[0].width / natural)
-    if "I" in text:     # a stretched I would turn into a block
-        narrow = 6
-        first = narrow if text[0] == "I" else WORD_LENGTH - gap - narrow
-    result.paste(fit(letters[0], first, WORD_THICKNESS), (0, 0))
-    result.paste(fit(letters[1], WORD_LENGTH - gap - first, WORD_THICKNESS), (first + gap, 0))
-    return result.transpose(Image.ROTATE_90)
+ACCENT = 7          # room above the letter, drawn by hand because the accents of the fonts clog up
+ACCENTED = {
+    "Ś": ("S", ["...######", "..######.", ".######..", "#####....", "####....."]),
+    "Å": ("A", ["..#####..", ".#######.", ".##...##.", ".##...##.", ".##...##.", ".#######."]),
+    "Ö": ("O", [".####...####."] * 5),
+}
+
+
+def letter(ch, font, width):
+    """Turned to read upwards. An accent stays within the height of the other letters."""
+    base, accent = ACCENTED.get(ch, (ch, []))
+    top = ACCENT if accent else 0
+    image = Image.new("L", (width, WORD_THICKNESS), 0)
+    image.paste(fit(draw(base, font.font), width, WORD_THICKNESS - top), (0, top))
+    for y, line in enumerate(accent):
+        for x, pixel in enumerate(line):
+            if pixel == "#":
+                image.putpixel(((width - len(line)) // 2 + x, y), 255)
+    return image.transpose(Image.ROTATE_90)
+
+
+def letters(font):
+    special = {"I": 6, "M": 20, "W": 23}
+    return ([letter(ch, font, special.get(ch, 19)) for ch in USUAL]
+            + [letter(ch, font, 33) for ch in WIDE] + [letter(ch, font, 16) for ch in NARROW])
 
 
 def rectangles(image):
@@ -130,7 +142,7 @@ def write(path, clock, small):
     glyphs = []
     for font, size in ((clock, CLOCK), (clock, COMPACT), (small, DATE), (small, TEMPERATURE), (small, LABEL)):
         glyphs += digits(font, size)
-    glyphs += [word(text, small) for text in WORDS]
+    glyphs += letters(small)
 
     index, data, known = b"", b"", {}
     for image in glyphs:
@@ -138,7 +150,7 @@ def write(path, clock, small):
         if rects not in known:
             known[rects] = len(data) // 4
             data += rects
-        index += struct.pack("<HHBB", known[rects], len(rects) // 4, image.width, 0)
+        index += struct.pack("<HHBB", known[rects], len(rects) // 4, image.width, image.height)
     path.write_bytes(index + data)
     print(path.name, len(index + data), "bytes, largest glyph", max(len(rectangles(g)) for g in glyphs), "rectangles")
 

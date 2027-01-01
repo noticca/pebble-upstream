@@ -70,6 +70,7 @@ export const STATUS = { x: 1, bottom: 226, width: 28, height: 34, gap: 1 };
 
 // Defaults. The settings page (config.html) sends the same names, keep its defaults in step.
 export const SETTINGS = {
+	language: "auto",			// of the watch, or one of WEEKDAYS
 	typeface: "block",			// or "classic", "round"
 	hours: 12,					// hours the timeline shows below "now"
 	leadTime: 60,				// minutes before an event the panel appears, 1440 for the whole day
@@ -99,8 +100,16 @@ export const SETTINGS = {
 export const DARK = { background: 0x000000, hours: 0xFFFFFF, minutes: 0xFFFFFF };
 
 export const WEEKDAYS = {
-	de: ["SO", "MO", "DI", "MI", "DO", "FR", "SA"],
-	en: ["SU", "MO", "TU", "WE", "TH", "FR", "SA"]
+	de: "SO MO DI MI DO FR SA",
+	en: "SU MO TU WE TH FR SA",
+	es: "DO LU MA MI JU VI SA",
+	fi: "SU MA TI KE TO PE LA",
+	fr: "DI LU MA ME JE VE SA",
+	it: "DO LU MA ME GI VE SA",
+	nl: "ZO MA DI WO DO VR ZA",
+	pl: "ND PN WT ŚR CZ PT SO",
+	pt: "DO SG TE QA QI SX SB",
+	sv: "SÖ MÅ TI ON TO FR LÖ"
 };
 
 // Fallback until the phone has delivered the real times (minutes of the day).
