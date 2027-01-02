@@ -1,6 +1,7 @@
 # Publishes the version in package.json to the Pebble appstore, where it is live at once.
 # Starts only by hand: Actions > Publish > Run workflow.
-# The appstore trusts this file name on the main branch (Developer Dashboard), so there are no stored credentials.
+# The appstore trusts this file name on the main branch (Developer Dashboard), so no credentials are stored for it.
+# The post on Mastodon needs the secret MASTODON_TOKEN.
 name: Publish
 
 on:
@@ -10,6 +11,10 @@ on:
         description: Release notes, shown in the appstore
         required: true
         type: string
+      mastodon:
+        description: Post on Mastodon after the upload
+        default: true
+        type: boolean
 
 permissions: {}
 
@@ -30,6 +35,14 @@ jobs:
           persist-credentials: false
       - name: Stop if this version is already in the appstore
         run: python3 tools/check-version.py
+      - name: Stop if the post on Mastodon is not set up
+        if: inputs.mastodon
+        env:
+          RELEASE_NOTES: ${{ inputs.release_notes }}
+          READY: ${{ secrets.MASTODON_TOKEN != '' }}
+        run: |
+          [ "$READY" = true ] || { echo "::error::MASTODON_TOKEN is missing. Add it, or start again without the post."; exit 1; }
+          python3 tools/post-mastodon.py --dry-run
 
   build:
     needs: version
@@ -58,3 +71,21 @@ jobs:
         env:
           RELEASE_NOTES: ${{ inputs.release_notes }}
         run: pebble publish --non-interactive --pbw build/*.pbw --release-notes "$RELEASE_NOTES"
+
+  # A job of its own: if only the post fails, "Re-run failed jobs" repeats the post and not the upload.
+  mastodon:
+    if: inputs.mastodon
+    needs: publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Post on Mastodon
+        env:
+          RELEASE_NOTES: ${{ inputs.release_notes }}
+          MASTODON_TOKEN: ${{ secrets.MASTODON_TOKEN }}
+        run: python3 tools/post-mastodon.py

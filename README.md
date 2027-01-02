@@ -21,6 +21,8 @@ A watchface for the Pebble Time 2, written with Alloy. The timeline on the left 
 
 Raise `version` in `package.json` and push to `main`. The Build workflow builds the `.pbw` and checks it. To publish, start the Publish workflow by hand under Actions. The new version is live in the [Pebble appstore](https://apps.repebble.com/4214dbed079146b9aedd141b) at once. The workflow stops if the version is already published.
 
+After the upload, the workflow posts the release notes on Mastodon, unless you untick the box. This needs the secret `MASTODON_TOKEN` (an access token with the single scope `write:statuses`).
+
 ## Fonts
 
 The typefaces "Classic" and "Round" are pixel renderings of [Archivo](https://github.com/Omnibus-Type/Archivo) and [Nunito](https://github.com/googlefonts/nunito), both under the SIL Open Font License 1.1 (see `licenses`). The typeface "Block" and all icons were made for this project.
@@ -32,6 +34,10 @@ If you like Upstream, you can support me, preferably on Ko-fi.
 [![Support me on Ko-fi](.github/ko-fi.svg)](https://ko-fi.com/noticca)
 
 [Buy Me a Coffee](https://buymeacoffee.com/noticca) works too.
+
+## News
+
+New versions are announced on Mastodon: [mastodon.social/@noticca](https://mastodon.social/@noticca)
 
 ## License
 

@@ -32,4 +32,7 @@ https://ko-fi.com/noticca
 Buy Me a Coffee works too:
 https://buymeacoffee.com/noticca
 
+News about Upstream on Mastodon:
+https://mastodon.social/@noticca
+
 Typefaces Classic and Round are based on Archivo and Nunito (SIL Open Font License 1.1).
