@@ -1,2 +1,1 @@
-New: eight more languages. Upstream now speaks English, German, French, Spanish, Italian, Dutch, Portuguese, Polish, Swedish and Finnish.
-New: choose the language in the settings, or let the face follow the language of the watch.
+New: the settings page now links to news on Mastodon, the source code on GitHub and ways to support Upstream.

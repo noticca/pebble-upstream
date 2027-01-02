@@ -52,6 +52,11 @@ button[aria-pressed=true] { border-color: var(--accent); background: var(--soft)
 #palette button[aria-pressed=true] { outline: 3px solid var(--accent); outline-offset: 1px; }
 .reset { font: inherit; color: inherit; background: none; border: 0; text-decoration: underline; min-height: 48px; padding: 0 4px; }
 #reset { display: block; margin: 18px auto 0; opacity: .75; }
+footer { display: flex; align-items: center; gap: 15px; width: fit-content; margin: 14px auto 0; }
+footer svg { width: 66px; flex: none; }
+footer a { display: flex; flex-direction: column; justify-content: center; min-height: 56px; color: inherit; text-decoration: none; }
+footer a.more { min-height: 28px; margin-top: -6px; }
+footer small { margin-top: 2px; opacity: .7; overflow-wrap: anywhere; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 </style>
 </head>
@@ -89,7 +94,7 @@ const TEXT = {
     warnings: "Akkuwarnung", at: "ab", lowBattery: "Akku der Uhr", lowPhone: "Akku des Handys", off: "Aus", stepGoal: "Tagesziel", mushroom: "Pilz", mushroomHint: "Ab dem halben Tagesziel",
     background: "Hintergrund", hoursColor: "Stunden", minutes: "Minuten", day: "Tag", night: "Nacht", event: "Termin", weather: "Wetter", steps: "Schritte",
     language: "Sprache", languageAuto: "Automatisch", languageHint: "Wie auf der Uhr",
-    reset: "Alles zurücksetzen"
+    reset: "Alles zurücksetzen", news: "Neuigkeiten auf Mastodon", source: "Quellcode auf GitHub", support: "Unterstützen"
   },
   en: {
     wait: "Connecting to the watch …", ready: "Changes show on the watch right away.", failed: "Not saved. Is the watchface active on the watch?",
@@ -104,7 +109,7 @@ const TEXT = {
     warnings: "Battery warning", at: "at", lowBattery: "Watch battery", lowPhone: "Phone battery", off: "Off", stepGoal: "Daily goal", mushroom: "Mushroom", mushroomHint: "From half the daily goal",
     background: "Background", hoursColor: "Hours", minutes: "Minutes", day: "Day", night: "Night", event: "Event", weather: "Weather", steps: "Steps",
     language: "Language", languageAuto: "Automatic", languageHint: "Same as the watch",
-    reset: "Reset everything"
+    reset: "Reset everything", news: "News on Mastodon", source: "Source code on GitHub", support: "Support"
   },
   es: {
     wait: "Conectando con el reloj …", ready: "Los cambios se ven al momento en el reloj.", failed: "No se ha guardado. ¿Está activa la esfera en el reloj?",
@@ -119,7 +124,7 @@ const TEXT = {
     warnings: "Aviso de batería", at: "al", lowBattery: "Batería del reloj", lowPhone: "Batería del móvil", off: "No", stepGoal: "Objetivo diario", mushroom: "Seta", mushroomHint: "Desde la mitad del objetivo",
     background: "Fondo", hoursColor: "Horas", minutes: "Minutos", day: "Día", night: "Noche", event: "Evento", weather: "Tiempo", steps: "Pasos",
     language: "Idioma", languageAuto: "Automático", languageHint: "Como en el reloj",
-    reset: "Restablecer todo"
+    reset: "Restablecer todo", news: "Novedades en Mastodon", source: "Código fuente en GitHub", support: "Apoyar"
   },
   fi: {
     wait: "Yhdistetään kelloon …", ready: "Muutokset näkyvät kellossa heti.", failed: "Ei tallennettu. Onko kellotaulu käytössä kellossa?",
@@ -134,7 +139,7 @@ const TEXT = {
     warnings: "Akkuvaroitus", at: "alle", lowBattery: "Kellon akku", lowPhone: "Puhelimen akku", off: "Ei", stepGoal: "Päivätavoite", mushroom: "Sieni", mushroomHint: "Kun puolet tavoitteesta on täynnä",
     background: "Tausta", hoursColor: "Tunnit", minutes: "Minuutit", day: "Päivä", night: "Yö", event: "Tapahtuma", weather: "Sää", steps: "Askeleet",
     language: "Kieli", languageAuto: "Automaattinen", languageHint: "Sama kuin kellossa",
-    reset: "Palauta kaikki"
+    reset: "Palauta kaikki", news: "Uutiset Mastodonissa", source: "Lähdekoodi GitHubissa", support: "Tue"
   },
   fr: {
     wait: "Connexion à la montre …", ready: "Les changements s’affichent aussitôt sur la montre.", failed: "Non enregistré. Le cadran est-il actif sur la montre ?",
@@ -149,7 +154,7 @@ const TEXT = {
     warnings: "Alerte de batterie", at: "dès", lowBattery: "Batterie de la montre", lowPhone: "Batterie du téléphone", off: "Non", stepGoal: "Objectif du jour", mushroom: "Champignon", mushroomHint: "Dès la moitié de l’objectif",
     background: "Fond", hoursColor: "Heures", minutes: "Minutes", day: "Jour", night: "Nuit", event: "Rendez-vous", weather: "Météo", steps: "Pas",
     language: "Langue", languageAuto: "Automatique", languageHint: "Comme sur la montre",
-    reset: "Tout réinitialiser"
+    reset: "Tout réinitialiser", news: "Actualités sur Mastodon", source: "Code source sur GitHub", support: "Soutenir"
   },
   it: {
     wait: "Connessione all’orologio …", ready: "Le modifiche appaiono subito sull’orologio.", failed: "Non salvato. Il quadrante è attivo sull’orologio?",
@@ -164,7 +169,7 @@ const TEXT = {
     warnings: "Avviso batteria", at: "al", lowBattery: "Batteria dell’orologio", lowPhone: "Batteria del telefono", off: "No", stepGoal: "Obiettivo del giorno", mushroom: "Fungo", mushroomHint: "Da metà dell’obiettivo",
     background: "Sfondo", hoursColor: "Ore", minutes: "Minuti", day: "Giorno", night: "Notte", event: "Evento", weather: "Meteo", steps: "Passi",
     language: "Lingua", languageAuto: "Automatica", languageHint: "Come sull’orologio",
-    reset: "Ripristina tutto"
+    reset: "Ripristina tutto", news: "Novità su Mastodon", source: "Codice sorgente su GitHub", support: "Sostieni"
   },
   nl: {
     wait: "Verbinden met het horloge …", ready: "Wijzigingen zijn meteen te zien op het horloge.", failed: "Niet opgeslagen. Is de wijzerplaat actief op het horloge?",
@@ -179,7 +184,7 @@ const TEXT = {
     warnings: "Batterijwaarschuwing", at: "vanaf", lowBattery: "Batterij van het horloge", lowPhone: "Batterij van de telefoon", off: "Uit", stepGoal: "Dagdoel", mushroom: "Paddenstoel", mushroomHint: "Vanaf de helft van het dagdoel",
     background: "Achtergrond", hoursColor: "Uren", minutes: "Minuten", day: "Dag", night: "Nacht", event: "Afspraak", weather: "Weer", steps: "Stappen",
     language: "Taal", languageAuto: "Automatisch", languageHint: "Zoals op het horloge",
-    reset: "Alles terugzetten"
+    reset: "Alles terugzetten", news: "Nieuws op Mastodon", source: "Broncode op GitHub", support: "Steunen"
   },
   pl: {
     wait: "Łączenie z zegarkiem …", ready: "Zmiany od razu widać na zegarku.", failed: "Nie zapisano. Czy tarcza jest aktywna na zegarku?",
@@ -194,7 +199,7 @@ const TEXT = {
     warnings: "Ostrzeżenie o baterii", at: "od", lowBattery: "Bateria zegarka", lowPhone: "Bateria telefonu", off: "Wył.", stepGoal: "Cel dzienny", mushroom: "Grzyb", mushroomHint: "Od połowy celu",
     background: "Tło", hoursColor: "Godziny", minutes: "Minuty", day: "Dzień", night: "Noc", event: "Wydarzenie", weather: "Pogoda", steps: "Kroki",
     language: "Język", languageAuto: "Automatycznie", languageHint: "Jak na zegarku",
-    reset: "Przywróć wszystko"
+    reset: "Przywróć wszystko", news: "Nowości na Mastodonie", source: "Kod źródłowy na GitHubie", support: "Wesprzyj"
   },
   pt: {
     wait: "A ligar ao relógio …", ready: "As alterações aparecem logo no relógio.", failed: "Não foi guardado. O mostrador está ativo no relógio?",
@@ -209,7 +214,7 @@ const TEXT = {
     warnings: "Aviso de bateria", at: "aos", lowBattery: "Bateria do relógio", lowPhone: "Bateria do telemóvel", off: "Não", stepGoal: "Objetivo diário", mushroom: "Cogumelo", mushroomHint: "A partir de metade do objetivo",
     background: "Fundo", hoursColor: "Horas", minutes: "Minutos", day: "Dia", night: "Noite", event: "Evento", weather: "Tempo", steps: "Passos",
     language: "Idioma", languageAuto: "Automático", languageHint: "Como no relógio",
-    reset: "Repor tudo"
+    reset: "Repor tudo", news: "Novidades no Mastodon", source: "Código-fonte no GitHub", support: "Apoiar"
   },
   sv: {
     wait: "Ansluter till klockan …", ready: "Ändringar syns direkt på klockan.", failed: "Inte sparat. Är urtavlan aktiv på klockan?",
@@ -224,10 +229,17 @@ const TEXT = {
     warnings: "Batterivarning", at: "vid", lowBattery: "Klockans batteri", lowPhone: "Telefonens batteri", off: "Av", stepGoal: "Dagsmål", mushroom: "Svamp", mushroomHint: "Från halva dagsmålet",
     background: "Bakgrund", hoursColor: "Timmar", minutes: "Minuter", day: "Dag", night: "Natt", event: "Händelse", weather: "Väder", steps: "Steg",
     language: "Språk", languageAuto: "Automatiskt", languageHint: "Som på klockan",
-    reset: "Återställ allt"
+    reset: "Återställ allt", news: "Nyheter på Mastodon", source: "Källkod på GitHub", support: "Stöd"
   }
 };
 const LANGUAGES = { de: "Deutsch", en: "English", es: "Español", fi: "Suomi", fr: "Français", it: "Italiano", nl: "Nederlands", pl: "Polski", pt: "Português", sv: "Svenska" };
+const LINKS = {
+  news: ["https://mastodon.social/@noticca"],
+  source: ["https://github.com/noticca/pebble-upstream"],
+  support: ["https://ko-fi.com/noticca", "https://buymeacoffee.com/noticca"]		// the preferred one first
+};
+// The owner's logo, redrawn with fewer points
+const LOGO = `<svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="48" fill="#FFF4DC"/><circle cx="48" cy="48" r="44.7" fill="none" stroke="#03183D" stroke-width=".9"/><path fill="#03183D" fill-rule="evenodd" d="M55.5 65.8C53.1 65.7 50.1 65.2 47.0 64.2C46.4 64.1 45.8 63.9 45.6 63.8C44.0 63.3 42.3 62.9 41.5 62.7C41.3 62.6 40.9 62.6 40.8 62.5C34.7 61.2 28.6 62.0 22.5 64.9C22.2 65.1 21.9 65.2 21.9 65.2C21.8 65.2 21.9 65.1 22.0 65.0C26.7 61.0 34.7 58.8 41.0 59.6C42.9 59.9 43.0 59.9 44.4 60.2C45.4 60.4 48.1 61.2 49.3 61.6C51.7 62.4 54.4 63.1 56.4 63.3C58.0 63.5 60.4 63.6 61.6 63.4C61.9 63.4 62.3 63.3 62.7 63.3C64.5 63.1 67.1 62.4 69.0 61.7C70.2 61.2 72.0 60.3 73.0 59.8C74.4 59.0 72.3 60.7 70.5 61.9C67.1 64.0 63.3 65.3 58.5 65.8C58.0 65.8 56.2 65.9 55.5 65.8ZM8.4 57.3C7.4 57.1 7.4 56.6 8.6 51.9C10.6 44.2 10.6 44.3 10.4 43.9C10.2 43.4 9.7 43.6 8.7 44.5C8.1 45.2 8.0 45.2 7.7 45.2C5.8 45.0 9.7 40.5 12.3 39.8C14.3 39.3 15.2 40.5 14.8 42.8C14.6 43.6 14.6 43.6 15.3 42.8C18.0 39.2 21.1 38.3 22.0 41.0C22.4 42.0 22.2 43.2 21.2 47.4C20.5 50.3 20.4 51.0 20.9 51.3C21.3 51.5 22.1 51.2 22.7 50.4C23.1 49.8 23.2 49.7 23.3 48.7C23.7 43.5 26.7 39.1 30.4 38.5C32.7 38.1 34.3 39.5 34.8 42.3C34.9 43.0 35.1 43.1 35.8 42.7C37.1 42.0 37.6 41.2 38.0 38.5C38.1 38.2 38.0 38.2 37.4 38.2C35.4 38.5 34.8 38.3 34.8 37.3C34.8 36.4 35.2 36.1 36.7 36.0C38.7 35.8 38.6 35.9 38.8 35.0C39.3 32.4 39.5 32.0 40.1 31.4C41.0 30.6 43.1 29.8 43.6 30.3C43.7 30.4 43.7 30.6 43.4 31.7C42.9 33.7 42.7 35.0 42.8 35.1C42.8 35.3 44.0 35.1 45.2 34.8C46.0 34.6 46.2 34.6 46.1 35.1C46.0 36.2 45.2 36.8 42.6 37.5C42.2 37.6 42.2 37.5 41.8 39.6C40.6 45.0 40.2 47.4 40.2 48.3C40.4 50.6 42.5 49.5 44.3 46.2C45.0 45.0 45.3 44.1 46.1 40.0C46.5 38.3 46.6 38.0 47.2 37.6C48.3 36.9 50.1 36.7 50.5 37.2C50.8 37.7 50.8 37.9 50.0 41.0C49.3 43.8 48.8 46.2 48.7 46.9C48.4 48.7 49.3 49.2 50.6 47.9C51.2 47.3 51.3 47.2 51.3 46.4C51.6 40.8 55.8 35.6 59.8 35.9C62.1 36.1 63.1 38.4 61.9 40.7C60.8 42.9 58.0 42.4 59.0 40.2C59.8 38.5 59.7 37.7 58.9 37.8C57.5 38.1 55.8 41.3 55.5 44.3C55.1 49.9 61.0 49.0 62.5 43.2C63.9 37.9 68.0 34.3 71.4 35.1C73.9 35.7 73.9 39.8 71.4 40.7C70.0 41.2 69.4 40.3 70.0 38.8C70.5 37.5 70.5 36.9 69.9 36.9C68.0 36.9 65.8 42.4 66.5 45.2C67.3 48.4 70.9 47.4 72.7 43.5C73.1 42.5 74.5 39.8 74.8 39.1C77.0 35.3 80.5 33.4 82.4 35.0C82.7 35.2 82.7 35.2 83.1 35.0C84.1 34.4 85.9 34.2 86.4 34.7C86.7 35.1 86.7 35.2 85.9 38.5C84.8 43.5 84.7 44.2 85.0 44.9C85.5 45.7 86.4 45.3 87.6 43.9C88.5 42.8 89.2 43.2 88.7 44.6C86.8 49.3 82.2 50.8 81.2 47.1C81.0 46.5 81.1 46.5 80.7 47.0C77.9 51.2 74.2 51.3 73.3 47.2C73.1 46.3 73.1 46.4 72.7 47.0C69.1 51.8 64.1 52.4 62.6 48.2C62.4 47.5 62.4 47.5 61.9 48.2C58.6 52.4 54.0 53.4 52.2 50.2C51.8 49.4 51.8 49.4 51.2 50.1C48.2 53.7 44.7 53.6 44.4 49.9C44.4 49.3 44.4 49.3 44.0 49.9C40.2 55.3 35.5 54.9 36.0 49.3C36.1 48.5 36.2 47.4 36.6 45.7C36.9 44.1 36.9 44.2 36.3 44.6C36.1 44.8 35.7 45.0 35.4 45.1C34.9 45.4 34.9 45.4 34.7 46.2C33.6 52.4 29.8 56.4 26.2 55.0C25.3 54.6 24.6 53.9 24.0 52.9C23.7 52.1 23.7 52.1 23.1 52.8C20.8 55.6 18.4 56.4 17.0 54.9C15.9 53.7 15.9 52.2 17.0 47.7C17.3 46.7 17.5 45.7 17.6 45.4C18.1 43.2 17.2 42.8 15.8 44.7C14.4 46.8 13.2 49.9 12.4 53.8C12.1 55.2 11.9 55.6 11.5 56.1C10.7 56.9 9.1 57.5 8.4 57.3ZM29.3 50.9C30.7 50.6 32.1 48.4 32.3 45.9C32.4 45.4 32.4 45.3 32.0 45.1C30.8 44.3 30.4 43.1 30.4 41.4C30.4 40.5 30.4 40.5 30.0 40.7C28.6 41.4 27.3 44.5 27.2 47.3C27.1 49.8 27.9 51.2 29.3 50.9ZM78.9 45.8C80.2 45.2 81.1 43.2 81.8 39.6C82.4 36.8 81.5 35.6 79.9 37.0C77.0 39.3 76.2 47.1 78.9 45.8ZM48.5 35.0C46.2 34.3 46.5 31.0 48.8 30.5C50.7 30.1 52.0 32.0 51.2 33.8C50.7 34.8 49.5 35.3 48.5 35.0Z"/></svg>`;
 let language, t;
 // "auto": this page follows the phone, the watchface follows the watch
 function translate() {
@@ -281,6 +293,19 @@ function goal() {
   } });
   input.value = settings.stepGoal;
   return row("stepGoal", input);
+}
+
+// The page cannot leave its own domains, the Pebble app opens the links in the browser
+function footer() {
+  const link = (name, url, index) => el("a", { id: `${name}-${index}`, class: index ? "more" : "", href: url, onclick: event => {
+    if (!Pebble.openUrl) return;
+    event.preventDefault();
+    Pebble.openUrl(url).catch(() => {});
+  } }, index ? "" : t[name], el("small", {}, url.slice(8)));
+  const node = el("footer");
+  node.innerHTML = LOGO;
+  node.append(el("div", {}, ...Object.entries(LINKS).flatMap(([name, urls]) => urls.map((url, index) => link(name, url, index)))));
+  return node;
 }
 
 function fold(name, className, title, ...children) {
@@ -360,7 +385,8 @@ function draw() {
       ...["lowBattery", "lowPhone"].map(name => select(name, [[0, t.off], ...[5, 10, 15, 20, 25, 30, 35, 40, 45, 50].map(n => [n, `${t.at} ${n} %`])]))),
     section("language", LANGUAGES[settings.language] ?? t.languageAuto,
       select("language", [["auto", t.languageAuto], ...Object.entries(LANGUAGES)], settings.language === "auto" ? t.languageHint : "")),
-    el("button", { id: "reset", class: "reset", type: "button", onclick: () => { settings = structuredClone(DEFAULTS); save(); draw(); } }, t.reset)
+    el("button", { id: "reset", class: "reset", type: "button", onclick: () => { settings = structuredClone(DEFAULTS); save(); draw(); } }, t.reset),
+    footer()
   );
   if (focused) document.getElementById(focused)?.focus({ preventScroll: true });
 }
